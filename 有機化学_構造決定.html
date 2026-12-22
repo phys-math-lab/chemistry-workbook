@@ -220,6 +220,28 @@ svg text{font-family:var(--sans);fill:#1b1d22}
   body.print-both #view-a{break-before:page;page-break-before:always}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ===== スマホなど狭い画面（表示だけ。割り付けと印刷はA4のまま） ===== */
+@media screen and (max-width:820px){
+  .bar{position:static}
+  #totoc{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:6;background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .desk{padding-left:8px;padding-right:8px;padding-top:12px}
+  body:not(.a4) .sheet:not(.meas){width:auto;height:auto!important;min-height:0;padding:20px 14px;margin-bottom:12px;box-sizing:border-box}
+  body:not(.a4) .sheet:not(.meas).qsheet h1:not(.bform){font-size:18pt;letter-spacing:.2em;text-indent:.2em;margin:5mm 0}
+  body:not(.a4) .sheet:not(.meas) .qlist > *{zoom:1}
+  body:not(.a4) .sheet:not(.meas) .qitem{flex:none;margin-bottom:9mm}
+  body:not(.a4) .sheet:not(.meas) .qtext{min-width:0;overflow-wrap:anywhere}
+  body:not(.a4) .sheet:not(.meas) .qtext img{max-width:100%;height:auto}
+  body:not(.a4) .sheet:not(.meas) .abody{grid-template-columns:1fr}
+  body:not(.a4) .sheet:not(.meas) .abody .fig{border-left:0;border-top:1pt solid #1b1d22}
+  body:not(.a4) .sheet:not(.meas) .bhead{height:auto;white-space:normal}
+  body:not(.a4) .sheet:not(.meas) .name-row,body:not(.a4) .sheet:not(.meas) .shead{flex-wrap:wrap}
+  body:not(.a4) .sheet:not(.meas) .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));grid-template-rows:none;grid-auto-rows:minmax(56mm,auto)}
+  body:not(.a4) .sheet:not(.meas) .grid > div:empty{display:none}
+  body:not(.a4) .sheet:not(.meas) .tochead,body:not(.a4) .sheet:not(.meas) .tocrow{grid-template-columns:minmax(0,1fr) 0 17mm 15mm 16mm;gap:1mm}
+  body:not(.a4) .sheet:not(.meas) .tocrow i{visibility:hidden}
+  body:not(.a4) .sheet:not(.meas) .tocrow{padding:1.2mm 0}
+}
 </style>
 </head>
 <body>
@@ -247,7 +269,7 @@ svg text{font-family:var(--sans);fill:#1b1d22}
 (() => {
   const bar = document.querySelector(".bar"), b = document.getElementById("foldbtn"), key = "orgl-fold";
   const set = on => { bar.classList.toggle("fold", on); b.setAttribute("aria-expanded", String(!on)); b.textContent = on ? "▼ 出題設定を開く" : "▲ 出題設定をしまう"; };
-  let on = false; try { on = localStorage.getItem(key) === "1"; } catch(e) {}
+  let on = false; try { const v = localStorage.getItem(key); on = v === null ? matchMedia("(max-width:820px)").matches : v === "1"; } catch(e) {}
   set(on);
   b.addEventListener("click", () => { on = !on; set(on); try { localStorage.setItem(key, on ? "1" : "0"); } catch(e) {} });
 })();
@@ -1203,11 +1225,12 @@ function syncBar(){
   document.querySelectorAll(".bonly").forEach(el => el.hidden = v === "db" || !bk);
   document.querySelectorAll("[data-app]").forEach(b => b.setAttribute("aria-pressed", v !== "db" && b.dataset.app === app));
 }
-const toTop = el => window.scrollTo(0, el ? el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 12 : 0);
+const barH = () => getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0; // 狭い画面では帯が固定されない
+const toTop = el => window.scrollTo(0, el ? el.getBoundingClientRect().top + window.scrollY - barH() - 12 : 0);
 // 問題集で「問題画面」と「回答解説」を切り替えても、見ていた問題の位置を保つ
 function seen(){
   if (app !== "book" || view() === "db" || window.scrollY < 200) return null;
-  const y = bar.offsetHeight + 24, el = [...$(view() + "book").querySelectorAll("[data-qid]")].find(e => e.getBoundingClientRect().bottom > y);
+  const y = barH() + 24, el = [...$(view() + "book").querySelectorAll("[data-qid]")].find(e => e.getBoundingClientRect().bottom > y);
   return el ? el.dataset.qid : null;
 }
 function setView(v){
@@ -1259,6 +1282,7 @@ function render(){
 }
 // 問題用紙：1枚の上限（SHEETCAP）と高さの両方に収まるように、何枚かに分ける
 function layoutQ(){
+  document.body.classList.add("a4"); // 狭い画面でも、割り付けはA4の幅で測る
   const v = $("view-q"), box = $("qpages"), hid = [v.hidden, box.hidden]; v.hidden = box.hidden = false;
   const qs = pick(), items = qs.map((d, i) => qItem(d, i + 1, true)), cap = SHEETCAP(qs);
   box.innerHTML = `<div class="sheet qsheet" style="height:auto"><div class="qlist">${items.join("")}</div></div>`;
@@ -1269,6 +1293,7 @@ function layoutQ(){
     if ([...box.children].map(s => fitSheet(s, last ? .6 : .9)).every(Boolean) || last) break;
   }
   v.hidden = hid[0]; box.hidden = hid[1];
+  document.body.classList.remove("a4");
 }
 // 順番を変えずに k 枚へ分ける。いちばん混んだ用紙ができるだけ空くように分ける
 function splitQ(hs, k, cap){
