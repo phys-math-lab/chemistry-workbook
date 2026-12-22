@@ -125,6 +125,28 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .va.on .vt{visibility:visible}.va.on .vb{display:none}
 .fig{float:right;width:74mm;box-sizing:border-box;margin:0 0 2mm 3mm;border:.6pt solid #c9ced6;padding:1.5mm}
 .fig + .xs .mt{float:none;display:inline-block;margin:0 2mm 0 0}
+.more{margin-top:3mm;break-inside:avoid;font:400 8.3pt/1.5 var(--serif)}
+.mh{font:700 10pt/1.4 var(--sans);color:#1f5fa8;border-bottom:1.2pt solid #1f5fa8;padding-bottom:.6mm;margin-bottom:2mm}
+.mh small{font-weight:400;font-size:7.8pt;color:#6b7280;margin-left:3mm}
+.mcs{display:grid;grid-template-columns:1fr 1fr;gap:0 4mm;align-items:start}
+.mc{min-width:0}
+.card{border:.6pt solid #c9ced6;border-radius:4pt;padding:1.8mm 2.4mm;margin-bottom:8px;overflow:hidden}
+.card p{margin:.4mm 0 0}.card sub,.card sup{line-height:0}.card sup{font-weight:600}
+.ct{font:700 8.8pt/1.45 var(--sans);margin-bottom:1.2mm}
+.ct span{display:inline-block;font:700 6.8pt/1.6 var(--sans);color:#fff;background:#1f5fa8;border-radius:2pt;padding:0 1.4mm;margin-right:1.6mm;vertical-align:.1em}
+.k0 .ct span{background:#b7791f}.k1 .ct span{background:#2f7d5b}.k3 .ct span{background:#6b4fa0}.k4 .ct span{background:#4b5563}
+.mg{font:700 10pt/1.5 var(--sans);background:#fdf6e6;border-left:2.4pt solid #b7791f;padding:.4mm 2mm}
+.mn{color:#374151;font-size:7.9pt;line-height:1.48;border-top:.5pt dotted #9aa1ad;margin-top:1.2mm!important;padding-top:.9mm}
+.mt2{display:table;width:100%;border-collapse:collapse;font-size:8pt;line-height:1.42}
+.tr2{display:table-row}.tr2 span{display:table-cell;border:.5pt solid #c9ced6;padding:.35mm 1.3mm;vertical-align:middle}
+.tr2 span:first-child{font-weight:600;background:#f7f9fb}.th2 span,.th2 span:first-child{font:700 7.6pt/1.42 var(--sans);background:#eef3fa}
+.fb,.fq,.fx{border:.7pt solid #9aa1ad;border-radius:3pt;padding:.5mm 1.6mm;line-height:1.42;font-size:8pt}
+.fe{background:#eef3fa;border-color:#1f5fa8;font-weight:600}
+.fd{display:grid;grid-template-columns:42% auto 1fr;gap:1mm;align-items:center}
+.fd i{font:700 7.2pt var(--sans);color:#1f5fa8;white-space:nowrap}
+.fq{border:1pt solid #1f5fa8;border-radius:8pt;font-weight:600}.fx{background:#eef3fa;border-color:#c9ced6}
+.fa{font:700 7.2pt/1.5 var(--sans);color:#1f5fa8;padding-left:9mm}
+.card ul{list-style:none;margin:0;padding:0}.card li{padding:.4mm 0;border-bottom:.5pt dotted #c9ced6}.card li:last-child{border:0}.card li b{font:700 7.4pt var(--sans);color:#1f5fa8}
 .dbitem .ex{padding:0;font:inherit}.dbitem .xh{font-size:12px}.dbitem .mt,.dbitem .jd .nt{font-size:10px}.dbitem .vb{font-size:12px;padding:1px 10px}
 .fig svg{width:100%;height:auto;display:block}
 .fig .none{font-size:8pt;color:#6b7280}
@@ -256,6 +278,8 @@ svg text{font-family:var(--sans);fill:#1b1d22}
   body:not(.a4) .sheet:not(.meas) .qtext img{max-width:100%;height:auto}
   body:not(.a4) .sheet:not(.meas) .blk{grid-template-columns:8mm 1fr}
   body:not(.a4) .sheet:not(.meas) .ex{font-size:10.5pt;overflow-wrap:anywhere}
+  body:not(.a4) .sheet:not(.meas) .mcs{grid-template-columns:minmax(0,1fr)}
+  body:not(.a4) .sheet:not(.meas) .more{font-size:10pt}body:not(.a4) .sheet:not(.meas) :is(.mt2,.fb,.fq,.fx,.mn){font-size:9.6pt;overflow-wrap:anywhere}body:not(.a4) .sheet:not(.meas) .ct{font-size:10.5pt}
   body:not(.a4) .sheet:not(.meas) .fig{float:none;width:auto;margin:0 0 3mm}
   body:not(.a4) .sheet:not(.meas) .vb{font-size:10.5pt;padding:1.2mm 4mm}body:not(.a4) .sheet:not(.meas) .va{min-height:9mm}
   body:not(.a4) .sheet:not(.meas) .bhead{height:auto;white-space:normal}
@@ -286,7 +310,7 @@ svg text{font-family:var(--sans);fill:#1b1d22}
   <button type="button" class="print" id="printbtn">表示中のページを印刷</button>
   <button type="button" class="print print2" id="printboth" style="margin-left:0">問題と解答解説をまとめて印刷</button>
   <div class="scopebar qonly" id="scopebar"></div>
-  <p class="hint qonly">まず形式（記述問題・共通テスト・東工大 正誤問題・東工大 計算問題・オリジナル問題）を1つ選び、必要なら単元・タグ・難易度で絞ります（何も選ばなければ、その形式のすべてから出題）。「ランダムに出題し直す」を押すたびに、選んだ数（1〜10問）の問題が入れ替わり、解答解説も同じ問題になります。1枚に入りきらないときは、用紙が自動で増えます。「問題集」に切り替えると、全問題が形式ごとに1から番号順に並び、最初に単元の目次が付きます。ランダム出題の【 】の中の番号は、問題集の番号と同じです。難易度は ★ 超頻出／★★ 頻出／★★★ 発展。「共通テスト」は2021〜2026年度、「東工大 正誤問題」は1996〜2026年度の過去問の原文で、解答・解説はこの教材で作成したものです（2025年度からの入試名は東京科学大学。形式の名前は「東工大」にまとめています）。解説は、最初に何を見るか（着眼点）から始まり、最後に「今回の暗記」と「再現チェック」が付きます（着眼点の横の小さな札は、主な思考方法）。再現チェックの答えは「答えを見る」を押すと出ます（印刷では最後の行に小さく出ます）。「東工大 計算問題」と「オリジナル問題」は、出題の形式と範囲に合わせて作った問題です。データベースで「2024年度」のように検索すると、年度で探せます。倍率は100%で印刷してください。</p>
+  <p class="hint qonly">まず形式（記述問題・共通テスト・東工大 正誤問題・東工大 計算問題・オリジナル問題）を1つ選び、必要なら単元・タグ・難易度で絞ります（何も選ばなければ、その形式のすべてから出題）。「ランダムに出題し直す」を押すたびに、選んだ数（1〜10問）の問題が入れ替わり、解答解説も同じ問題になります。1枚に入りきらないときは、用紙が自動で増えます。「問題集」に切り替えると、全問題が形式ごとに1から番号順に並び、最初に単元の目次が付きます。ランダム出題の【 】の中の番号は、問題集の番号と同じです。難易度は ★ 超頻出／★★ 頻出／★★★ 発展。「共通テスト」は2021〜2026年度、「東工大 正誤問題」は1996〜2026年度の過去問の原文で、解答・解説はこの教材で作成したものです（2025年度からの入試名は東京科学大学。形式の名前は「東工大」にまとめています）。解説は、最初に何を見るか（着眼点）から始まり、最後に「今回の暗記」と「再現チェック」が付きます（着眼点の横の小さな札は、主な思考方法）。再現チェックの答えは「答えを見る」を押すと出ます（印刷では最後の行に小さく出ます）。解答のページの下には、その問題につながる語呂合わせ・総まとめ・フローチャート・いっしょに復習する問題が、余白の大きさに合わせて自動で入ります。「東工大 計算問題」と「オリジナル問題」は、出題の形式と範囲に合わせて作った問題です。データベースで「2024年度」のように検索すると、年度で探せます。倍率は100%で印刷してください。</p>
 </div>
 <script>
 // 出題範囲・難易度・タグ・説明文をしまう／出すボタン（状態は記憶する）
@@ -4459,6 +4483,875 @@ $("bookf").addEventListener("change", () => { bookF = $("bookf").selectedIndex ?
 $("bjump").addEventListener("change", () => { const k = $("bjump").value; if (k) toTop($(view() + "book").querySelector(`[data-unit="${k}"]`)); $("bjump").value = ""; });
 $("totoc").addEventListener("click", () => window.scrollTo(0, 0));
 
+/* ===================== もっと深く（解答ページの余白に入るまとめカード） =====================
+   @名前 種類 題 ／ 関係する語（この語が多く出てくる問題のページに、自動で入る）
+   種類：語=語呂合わせ 表=知識の総まとめ 流=フローチャート 深=もっと深く
+   ★語呂　!表の見出し行　a|b 表の行　・手順　?質問|分かれ道|その先|続きの道　=結論　/補足　【 】小見出し */
+const CARD_SRC = `
+@gmake 流 気体の製法は、この順に見分ける ／ 製法 発生 遊離 濃硫酸 揮発性 NH4Cl 加熱
+?弱酸・弱塩基の塩に、強酸・強塩基を加えるか|はい|弱酸・弱塩基の遊離：CO2、H2S、SO2、NH3|いいえ
+?ハロゲン化物に濃硫酸を加えるか|はい|揮発性の酸の遊離：HCl、HF|いいえ
+?金属や酸化剤が関わるか|はい|酸化還元：H2、Cl2、NO、NO2、SO2|いいえ
+=熱分解・脱水：O2、N2、CO
+
+@gheat 表 加熱が必要かは3つで判断 ／ 加熱 キップ 試験管 製法
+!加熱が必要|例
+固体だけの反応|NH4Cl＋Ca(OH)2、KClO3
+濃硫酸を使う反応|NaCl、Cu、HCOOH
+MnO2＋濃塩酸|Cl2 の発生
+/キップの装置が使えるのは、加熱せず「粒状の固体＋液体」で進む H2、CO2、H2S など。
+
+@gcollect 流 気体の集め方の決め方 ／ 水上置換 下方置換 上方置換 捕集 溶けにくい 空気より
+?水に溶けにくいか|はい|水上置換：H2、O2、N2、NO、CO|いいえ
+?空気（平均分子量 約29）より軽いか|はい|上方置換：NH3|いいえ
+=下方置換：CO2、HCl、Cl2、H2S、SO2、NO2
+
+@gdry 流 乾燥剤の選び方 ／ 乾燥 乾燥剤 ソーダ石灰 CaCl2 十酸化四リン
+?塩基性の気体（NH3）か|はい|ソーダ石灰・CaO。CaCl2 は結びつくので不可|いいえ
+?酸性の気体か|はい|濃硫酸・P4O10・CaCl2。H2S に濃硫酸は不可（酸化される）|いいえ
+=中性の気体（H2、O2、N2、CO、NO）は、どれでもよい
+
+@gcolor 表 色とにおいで決まる気体 ／ 赤褐色 黄緑色 腐卵臭 刺激臭 特異臭 淡青色 におい
+!気体|色|におい
+Cl2|黄緑色|刺激臭
+NO2|赤褐色|刺激臭
+O3|淡青色|特異臭
+F2|淡黄色|刺激臭
+H2S|無色|腐卵臭
+NH3・HCl・SO2|無色|刺激臭
+/ここにない H2、O2、N2、CO、CO2、NO は、無色・無臭と考えてよい。
+
+@gdetect 表 気体の検出法 ／ 白煙 検出 石灰水 酢酸鉛 デンプン紙 リトマス 脱色 空気に触れ
+!気体|確かめ方
+NH3|濃塩酸で白煙。赤色リトマス紙が青くなる
+HCl|濃アンモニア水で白煙（NH4Cl）
+Cl2|湿ったヨウ化カリウムデンプン紙が青紫色
+H2S|酢酸鉛(Ⅱ)のろ紙が黒くなる（PbS）
+SO2|KMnO4 の赤紫色を消す（還元作用）
+CO2|石灰水が白く濁る（CaCO3）
+NO|空気に触れて赤褐色（NO2）
+
+@gwater 語 水に溶けにくい気体 ／ 水上置換 溶けにくい NO CO
+★水産・窒素の一酸化コンビ
+水＝水素 H2、産＝酸素 O2、窒素＝N2
+一酸化コンビ＝一酸化窒素 NO と一酸化炭素 CO
+/残りの気体は、ほとんどが水に溶けて酸性を示す。塩基性は NH3 だけ。
+
+@gacid 表 気体を水に溶かすと ／ 水に溶け 弱酸 強酸 NO2 HClO 気体 酸性を示す
+!液の性質|気体と、起こること
+強い酸性|HCl（ほぼ完全に電離）
+酸性|NO2：3NO2＋H2O→2HNO3＋NO
+酸性・漂白|Cl2：Cl2＋H2O⇄HCl＋HClO
+弱い酸性|CO2、H2S、HF、SO2
+弱い塩基性|NH3＋H2O⇄NH4^+＋OH^−
+
+@geq1 表 気体の製法 反応式まとめ（その1） ／ 弱酸の遊離 遊離 揮発性 不揮発性 FeS CaCO3 CaF2 NH4Cl 発生
+!気体|酸・塩基の強さや揮発性を使う反応
+NH3|2NH4Cl＋Ca(OH)2→CaCl2＋2H2O＋2NH3
+CO2|CaCO3＋2HCl→CaCl2＋H2O＋CO2
+H2S|FeS＋H2SO4→FeSO4＋H2S
+SO2|NaHSO3＋H2SO4→NaHSO4＋H2O＋SO2
+HCl|NaCl＋H2SO4→NaHSO4＋HCl
+HF|CaF2＋H2SO4→CaSO4＋2HF
+
+@geq2 表 気体の製法 反応式まとめ（その2） ／ MnO2 希硝酸 濃硝酸 KClO3 H2O2 熱濃硫酸 触媒 NH4NO2 ギ酸
+!気体|酸化還元・分解を使う反応
+Cl2|MnO2＋4HCl→MnCl2＋2H2O＋Cl2
+NO|3Cu＋8HNO3→3Cu(NO3)2＋4H2O＋2NO
+NO2|Cu＋4HNO3→Cu(NO3)2＋2H2O＋2NO2
+SO2|Cu＋2H2SO4→CuSO4＋2H2O＋SO2
+O2|2KClO3→2KCl＋3O2、2H2O2→2H2O＋O2
+N2|NH4NO2→N2＋2H2O
+CO|HCOOH→H2O＋CO（濃硫酸で脱水）
+
+@gcl2 流 塩素の精製：なぜこの順番か ／ 塩素 Cl2 MnO2 濃塩酸 洗気 さらし粉
+・発生直後：Cl2 に HCl と H2O が混ざっている
+・水に通す：よく溶ける HCl を除く
+・濃硫酸に通す：H2O を除く
+=下方置換で集める
+/逆の順にすると、最後に通した水からまた水蒸気が混ざる。「水を使う操作は、乾燥より前」と覚えれば、ほかの気体にも使える。
+
+@pwho 流 加えた試薬から沈殿を決める ／ 沈殿 硫化水素 希塩酸 希硫酸 分離 陽イオン
+?Cl^− を加えたか|はい|Ag^+、Pb^2+（どちらも白）|いいえ
+?SO4^2− を加えたか|はい|Ba^2+、Ca^2+、Sr^2+、Pb^2+（白）|いいえ
+?酸性で H2S を通じたか|はい|Ag^+・Pb^2+・Cu^2+（黒）、Cd^2+（黄）|いいえ
+?塩基性で H2S を通じたか|はい|上に加えて Zn^2+（白）、Fe^2+・Ni^2+（黒）、Mn^2+（淡桃）|いいえ
+=CO3^2− なら、アルカリ金属と NH4^+ 以外はほとんど沈殿
+
+@pcolor 表 沈殿の色 総まとめ ／ 沈殿 白色 黒色 黄色 赤褐色 褐色 青白色 硫化物
+!色|沈殿
+白|AgCl、PbCl2、BaSO4、CaCO3、ZnS、Al(OH)3、Zn(OH)2、Pb(OH)2
+黒|CuS、PbS、Ag2S、FeS、NiS、CuO
+黄|CdS、PbCrO4、BaCrO4、AgI（AgBr は淡黄）
+赤褐|水酸化鉄(Ⅲ)、Ag2CrO4
+褐|Ag2O
+青・緑|Cu(OH)2 青白、Fe(OH)2 緑白、Ni(OH)2 緑
+/白が基本。色つきは「硫化物は黒」「クロム酸塩は黄」から覚える。
+
+@pcl 語 塩化物イオンで沈殿 ／ AgCl PbCl2 塩化物 希塩酸 熱水 塩化銀 塩化鉛
+★銀の鉛筆、塩で白い
+銀＝Ag^+、鉛筆＝Pb^2+、塩＝Cl^−、白い＝白色沈殿
+/2つの見分け方：熱水に溶けるのは PbCl2、アンモニア水に溶けるのは AgCl。
+
+@pso4 語 硫酸イオンで沈殿 ／ BaSO4 CaSO4 PbSO4 硫酸塩 希硫酸 硫酸バリウム 硫酸カルシウム
+★バカな硫酸
+バ＝Ba^2+、カ＝Ca^2+、な＝鉛 Pb^2+（どれも白色沈殿）
+/BaSO4 は強酸にも溶けない。Mg^2+ は沈殿しないので、Ca^2+ や Ba^2+ との区別に使える。
+
+@pcro4 語 クロム酸イオンで沈殿 ／ クロム酸 CrO42− BaCrO4 PbCrO4 Ag2CrO4 赤褐色
+★バナナを銀紙で包む
+バ＝Ba^2+、ナ＝鉛 Pb^2+（バナナ色の黄）、銀＝Ag^+（赤褐）
+/Ca^2+ は沈殿しない。だから Ba^2+ と Ca^2+ は CrO4^2− で分けられる。
+
+@pamph 語 両性を示す金属 ／ 両性 過剰 Al(OH)3 Zn(OH)2 両性酸化物 両性水酸化物
+★ああ、すんなり
+あ＝Al、あ＝亜鉛 Zn、すん＝Sn、なり＝鉛 Pb
+単体・酸化物・水酸化物のどれも、強酸にも強塩基にも溶ける
+/「すんなり溶ける」と結びつける。ただし Pb は塩酸・希硫酸にはほとんど溶けない。
+
+@pnh3 語 過剰のアンモニア水に溶ける ／ 過剰 アンモニア水 錯イオン 深青色 [Ag(NH3)2]+ [Zn(NH3)4]2+ [Cu(NH3)4]2+
+★どうも会えん、銀座のアンドウさん
+どう＝銅 Cu^2+、会えん＝亜鉛 Zn^2+、銀＝Ag^+、アン＝アンモニア水
+/深青色になるのは銅だけ。亜鉛と銀の錯イオンは無色。Al^3+ と Pb^2+ は溶けない。
+
+@pohflow 流 水酸化物の沈殿を見分ける ／ 水酸化物 過剰 NaOH アンモニア水 Al3+ Zn2+ Pb2+ 白色沈殿
+?過剰の NaOH に溶けるか|いいえ|Cu^2+、Fe^2+、Fe^3+、Mg^2+、Ag^+|はい
+・両性：Al^3+、Zn^2+、Sn^2+、Pb^2+
+?過剰の NH3 水に溶けるか|はい|Zn^2+|いいえ
+?希硫酸で白色沈殿ができるか|はい|Pb^2+（PbSO4）|いいえ
+=Al^3+（または Sn^2+）
+
+@psulf 深 硫化物の沈殿が液性で変わる理由 ／ 硫化水素 H2S S2− ZnS CuS 溶解度積 硫化物 塩基性
+H2S は H2S⇄2H^+＋S^2− と電離する。
+【酸性】H^+ が多い → 平衡が左へ → S^2− はごくわずか。それでも溶解度積が特に小さい CuS、PbS、Ag2S、CdS は沈殿する。
+【塩基性】H^+ が減る → 平衡が右へ → S^2− が増える。溶解度積が少し大きい ZnS、FeS、NiS、MnS も沈殿する。
+/「酸性だから沈殿しない」のではなく「S^2− が足りないから沈殿しない」。
+
+@pmetal 表 イオン化傾向と硫化物 ／ 硫化物 硫化水素 イオン化傾向 ZnS CuS 沈殿
+!イオン化傾向|H2S を通じたとき
+大（K〜Al）|硫化物は沈殿しない
+中（Zn、Fe、Ni など）|中性・塩基性なら沈殿
+小（Sn、Pb、Cu、Ag など）|酸性でも沈殿
+/バラバラに覚えず、イオン化列の右ほど沈殿しやすいと見る。Al^3+ は塩基性にすると Al(OH)3 が沈殿する。
+
+@psep 流 陽イオンの系統分離 ／ 分離 ろ液 煮沸 希硝酸 操作 陽イオン 炎色反応 塩化アンモニウム
+・①希塩酸 → AgCl、PbCl2
+・②酸性で H2S → CuS、CdS
+・③煮沸、希硝酸、NH4Cl と NH3 水 → 水酸化鉄(Ⅲ)、Al(OH)3
+・④塩基性で H2S → ZnS、NiS、MnS
+・⑤(NH4)2CO3 → CaCO3、BaCO3
+=⑥残りは Na^+、K^+ → 炎色反応
+
+@pwhy 深 系統分離の「なぜ？」 ／ 煮沸 希硝酸 塩化アンモニウム NH4Cl ろ液 Fe3+ 緩衝 分離
+【煮沸するのは】残った H2S を追い出すため。
+【希硝酸を加えるのは】H2S に還元された Fe^2+ を Fe^3+ に戻すため。Fe(OH)2 より水酸化鉄(Ⅲ)のほうが沈殿しやすい。
+【NH4Cl を加えるのは】NH3 の電離を抑えて OH^− を増やしすぎないため。Mg(OH)2 などが一緒に沈殿するのを防ぐ。
+/どの操作も「次の操作のじゃまを消す」ためにある。
+
+@pwhite 表 白い沈殿の見分け方 ／ 白色 白色沈殿 AgCl PbCl2 BaSO4 CaCO3 Zn(OH)2 熱水
+!沈殿|決め手
+AgCl|アンモニア水に溶ける。光で黒くなる
+PbCl2|熱水に溶ける
+BaSO4|強酸にも溶けない
+CaCO3|塩酸に溶けて CO2 が出る
+Zn(OH)2|NaOH にも NH3 水にも過剰で溶ける
+Al(OH)3|過剰の NaOH にだけ溶ける
+ZnS|白い硫化物はこれだけ。塩酸に溶ける
+
+@pksp 流 溶解度積の問題の進め方 ／ 溶解度積 Ksp mol/L 沈殿する 混合
+・溶解度積の式を書く（係数は指数になる）
+・混ぜた後の体積で、濃度を計算し直す
+・その濃度を式に入れて積 Q を求める
+?Q は溶解度積より大きいか|いいえ|沈殿しない|はい
+=沈殿する。沈殿後は、積がちょうど溶解度積になる
+/いちばん多いミスは、混ぜて体積が増えたのに元の濃度を使うこと。
+
+@pflame 語 炎色反応 ／ 炎色 炎色反応 橙赤色 黄緑色 赤紫色 白金線 青緑色
+★リアカー無き K村、動力借ろうとするもくれない馬力
+Li 赤、Na 黄、K 赤紫、Cu（動）青緑、Ca（借）橙赤、Sr（する）紅、Ba 黄緑
+/Be と Mg は示さない。同じ緑系の Cu と Ba は、水溶液の色（Cu^2+ は青）で区別する。
+
+@pion 表 水溶液の色から分かるイオン ／ 青色 淡緑色 黄褐色 赤紫色 緑色 有色 淡桃色 深青色 無色
+!色|イオン
+青／深青|Cu^2+／[Cu(NH3)4]^2+
+淡緑／緑|Fe^2+／Ni^2+、Cr^3+
+黄褐|Fe^3+
+黄／橙赤|CrO4^2−／Cr2O7^2−
+赤紫／淡桃|MnO4^−／Mn^2+
+/典型元素の金属イオン（Na^+、Ca^2+、Al^3+、Pb^2+）と Zn^2+、Ag^+ は無色。色がついていたら遷移元素を疑う。
+
+@ctable 表 錯イオンの形と色 ／ 錯イオン 配位数 正方形 正四面体 直線 正八面体 配位子
+!錯イオン|配位数と形|色
+[Ag(NH3)2]^+|2 直線形|無色
+[Cu(NH3)4]^2+|4 正方形|深青
+[Zn(NH3)4]^2+|4 正四面体形|無色
+[Fe(CN)6]^4−|6 正八面体形|淡黄
+[Fe(CN)6]^3−|6 正八面体形|黄
+
+@cname 流 錯イオンの名前のつけ方 ／ 錯イオン 配位子 アンミン シアニド ヒドロキシド 錯塩
+・配位数を読む：2 ジ、4 テトラ、6 ヘキサ
+・配位子を読む：NH3 アンミン、CN^− シアニド、OH^− ヒドロキシド、H2O アクア、Cl^− クロリド
+・金属の名前と酸化数を（ ）で書く
+?全体が陰イオンか|はい|「〜酸イオン」|いいえ
+=「〜イオン」
+/例：[Fe(CN)6]^4− はヘキサシアニド鉄(Ⅱ)酸イオン。
+
+@cnum 語 配位数はイオンの電荷の2倍 ／ 配位数 錯イオン 配位子 配位結合 直線
+★銀に、銅も亜鉛も四つ葉、鉄は六つ
+Ag^+ は2、Cu^2+ と Zn^2+ は4、Fe^3+ は6
+/多くは「電荷×2」で出せる。例外は Fe^2+（電荷は2でも配位数は6）。
+
+@cag 深 沈殿がアンモニア水に溶けるしくみ ／ AgCl アンモニア水 [Ag(NH3)2]+ 平衡 溶ける 塩化銀
+AgCl は、わずかに AgCl⇄Ag^+＋Cl^− と溶けている。
+NH3 が Ag^+ を錯イオンに変える → Ag^+ が減る → 平衡が右へ動く → AgCl が溶け続ける。
+逆に硝酸を加えると、NH3 が NH4^+ になって錯イオンが壊れ、AgCl がまた沈殿する。
+/「錯イオンができて溶ける」も「酸で沈殿が戻る」も、同じ平衡で説明できる。
+
+@acarb 表 Na2CO3 と NaHCO3 の比べ方 ／ 炭酸ナトリウム 炭酸水素ナトリウム Na2CO3 NaHCO3 重曹
+!|Na2CO3|NaHCO3
+加熱|分解しない|分解して CO2 を出す
+水への溶け方|よく溶ける|少し溶ける
+水溶液|塩基性（やや強い）|弱い塩基性
+塩酸を加える|CO2 を出す|CO2 を出す
+/HCO3^− は H^+ を1つ受け取った形。その分だけ、塩基としては弱い。
+
+@asolvay 流 アンモニアソーダ法の全体図 ／ アンモニアソーダ ソルベー NaHCO3 炭酸ナトリウム 飽和食塩水
+・①NaCl＋NH3＋CO2＋H2O→NaHCO3＋NH4Cl
+・②2NaHCO3→Na2CO3＋H2O＋CO2（①で再利用）
+・③CaCO3→CaO＋CO2（①で使う）
+・④CaO＋H2O→Ca(OH)2
+・⑤2NH4Cl＋Ca(OH)2→CaCl2＋2H2O＋2NH3（①で再利用）
+=全体：2NaCl＋CaCO3→Na2CO3＋CaCl2
+
+@aalkali 表 アルカリ金属の比べ方 ／ アルカリ金属 石油 リチウム カリウム ナトリウム 融点 1族
+!|Li|Na|K
+炎色|赤|黄|赤紫
+融点|181 ℃|98 ℃|63 ℃
+水との反応|おだやか|激しい|さらに激しい
+密度（g/cm^3）|0.53|0.97|0.86
+/下ほど原子が大きい → 金属結合が弱く融点が低い。最外殻電子も離れやすく、反応が激しい。密度だけは Na と K で逆転する。
+
+@aair 流 空気中に置いた固体で何が起きたか ／ 潮解 風解 放置 十水和物 水和物 空気中
+?水を吸って、水溶液になったか|はい|潮解：NaOH、KOH、CaCl2、MgCl2|いいえ
+?結晶がくずれて粉になったか|はい|風解：Na2CO3・10H2O|いいえ
+=色や質量の変化を見る（酸化、CO2 の吸収など）
+/NaOH は潮解しながら CO2 も吸収し、Na2CO3 に変わる。だから正確な濃度の水溶液は、直接はつくれない。
+
+@agroup 語 1族・2族・17族の並び ／ 周期表 アルカリ土類 ハロゲン 2族 1族 17族 同族
+★リッチな母ちゃん、ルビーせしめてフランスへ
+1族：Li、Na、K、Rb、Cs、Fr
+★ベリーのマグカップ、すごいバランス
+2族：Be、Mg、Ca、Sr、Ba、Ra
+★ふっくらブラウス、私に合う
+17族：F、Cl、Br、I、At
+
+@emgca 表 Mg と Ca・Ba の違い ／ マグネシウム カルシウム Mg Ca Ba MgSO4 アルカリ土類 2族
+!|Mg|Ca|Ba
+水との反応|熱水|冷水|冷水
+炎色反応|なし|橙赤|黄緑
+水酸化物|溶けにくい|少し溶ける|溶ける
+硫酸塩|溶ける|溶けにくい|溶けにくい
+炭酸塩|溶けにくい|溶けにくい|溶けにくい
+/水酸化物は下ほど溶けやすく、硫酸塩は下ほど溶けにくい。向きが逆になる。
+
+@ecycle 流 石灰石の一周 ／ 石灰石 生石灰 消石灰 CaO Ca(OH)2 石灰水 鍾乳洞 Ca(HCO3)2
+・石灰石 CaCO3 を強く熱する（CO2 が出る）
+・生石灰 CaO に水を加える（発熱する）
+・消石灰 Ca(OH)2 の水溶液が石灰水
+・CO2 を通じると CaCO3 が沈殿して白く濁る
+=さらに通じると Ca(HCO3)2 になって溶ける
+/最後の反応は、加熱すると逆に進んでまた濁る。鍾乳石ができるのも、この逆向きの反応。
+
+@elime 語 石灰の名前 ／ 石灰石 生石灰 消石灰 石灰 CaO
+★焼いて生（き）に、水で消す
+石灰石 CaCO3 →（焼く）→ 生石灰 CaO →（水）→ 消石灰 Ca(OH)2
+/「生」は水と反応する前の元気な状態。水を加えると熱を出して「消」になる。
+
+@ename 表 よく出る慣用名 ／ セッコウ さらし粉 ミョウバン ソーダ石灰 重曹 大理石 焼きセッコウ
+!名前|化学式・成分
+重曹|NaHCO3
+セッコウ|CaSO4・2H2O
+焼きセッコウ|CaSO4・1/2H2O
+さらし粉|CaCl(ClO)・H2O
+ソーダ石灰|CaO と NaOH の混合物
+ミョウバン|AlK(SO4)2・12H2O
+大理石・石灰石|CaCO3
+
+@lsmelt 流 金属の取り出し方はイオン化傾向で決まる ／ 製錬 溶融塩電解 還元 電気分解 精錬 工業的 銑鉄 アルミニウムの
+?Li〜Al か|はい|溶融塩電解（水溶液では H2 が出てしまう）|いいえ
+?Zn〜Pb か|はい|酸化物を C や CO で還元|いいえ
+?Cu か|はい|鉱石から粗銅をつくり、電解精錬|いいえ
+=Pt・Au は単体のまま産出する
+/イオンになりやすい金属ほど、単体に戻すのに大きなエネルギーが要る。
+
+@lpass 語 濃硝酸で不動態になる金属 ／ 不動態 濃硝酸 酸化被膜 緻密 Ni
+★手にある
+手＝鉄 Fe、に＝ニッケル Ni、ある＝アルミニウム Al
+/表面に緻密な酸化被膜ができて、内部が守られる。希硝酸には溶けるので「濃」を見落とさない。
+
+@lal 表 アルミニウムの反応 ／ アルミニウム Al テルミット 両性 H2 [Al(OH)4]−
+!相手|反応
+塩酸|2Al＋6HCl→2AlCl3＋3H2
+NaOH 水溶液|2Al＋2NaOH＋6H2O→2Na[Al(OH)4]＋3H2
+濃硝酸|不動態になって溶けない
+Fe2O3|2Al＋Fe2O3→Al2O3＋2Fe（テルミット反応）
+O2|4Al＋3O2→2Al2O3
+/塩酸でも NaOH でも、Al 2 mol から H2 3 mol が出る。
+
+@lcell 深 アルミニウムの溶融塩電解 ／ 溶融塩電解 氷晶石 アルミナ ボーキサイト 炭素電極 Al2O3
+【氷晶石を使うのは】Al2O3 の融点は約2000 ℃と高い。氷晶石の融解液に溶かせば、約1000 ℃で電気分解できる。
+【陰極】Al^3+＋3e^−→Al
+【陽極】C＋O^2−→CO＋2e^−、C＋2O^2−→CO2＋4e^−
+/陽極の炭素は反応して減るので、補給が必要。Al 1 mol に電子 3 mol を使うため、大量の電力がかかる。
+
+@lgraph 表 Al^3+ に NaOH を加えていくと ／ Al3+ 沈殿の量 グラフ [Al(OH)4]− 過剰 Al(OH)3
+!OH^−／Al^3+|起こること
+0〜3|Al^3+＋3OH^−→Al(OH)3（沈殿が増える）
+3|沈殿の量が最大
+3〜4|Al(OH)3＋OH^−→[Al(OH)4]^−（溶けていく）
+4|すべて溶ける
+/増えるのに「3」、消えるのに「1」。グラフの右側は、左側の3倍急になる。NH3 水では 3 を超えても溶けない。
+
+@firon 表 Fe^2+ と Fe^3+ の見分け方 ／ Fe2+ Fe3+ KSCN 濃青色 血赤色 [Fe(CN)6] 鉄(Ⅲ) 鉄(Ⅱ)
+!加えるもの|Fe^2+（淡緑）|Fe^3+（黄褐）
+NaOH|緑白色の沈殿|赤褐色の沈殿
+K3[Fe(CN)6]|濃青色の沈殿|褐色の溶液
+K4[Fe(CN)6]|青白色の沈殿|濃青色の沈殿
+KSCN|変化なし|血赤色の溶液
+/Fe^2+ は空気中の O2 で Fe^3+ に変わりやすい。
+
+@fblue 語 濃青色沈殿の組合せ ／ 濃青色 K3[Fe(CN)6] K4[Fe(CN)6] ヘキサシアニド Fe2+ Fe3+
+★試薬の数字は、イオンの1つ上
+Fe^2+ には K3[Fe(CN)6]、Fe^3+ には K4[Fe(CN)6]
+/理由：K3 の中の鉄は ＋3、K4 の中の鉄は ＋2。「＋2 と ＋3 が出会うと濃青色」になっている。
+
+@fblast 流 溶鉱炉から鋼まで ／ 溶鉱炉 銑鉄 スラグ コークス CO 鋼 転炉 Fe2O3 鉄鉱石
+・コークスが燃え、CO ができる（C＋CO2→2CO）
+・CO が Fe2O3→Fe3O4→FeO→Fe と段階的に還元
+・石灰石が不純物の SiO2 と結びつき、スラグ CaSiO3 になる
+・銑鉄（炭素 約4％、かたくてもろい）
+=酸素を吹き込んで炭素を減らすと鋼（約2％以下）
+/全体の式は Fe2O3＋3CO→2Fe＋3CO2。
+
+@frust 表 さびとめっき ／ さび トタン ブリキ めっき 赤さび 黒さび 局部電池 ステンレス
+!種類|特徴
+赤さび Fe2O3|もろい。内部まで進む
+黒さび Fe3O4|緻密。内部を守る
+トタン（Zn めっき）|傷がついても Zn が先に溶けて鉄を守る
+ブリキ（Sn めっき）|傷がつくと Fe が先に溶ける
+ステンレス鋼|Cr の酸化被膜が守る
+
+@fmekki 語 トタンとブリキ ／ トタン ブリキ めっき さび
+★トタンに会えん、ブリキの鈴
+会えん＝亜鉛 Zn、鈴＝スズ Sn
+/イオン化傾向は Zn＞Fe＞Sn。傷に強いのは、鉄より先に溶けてくれる Zn のほう。ブリキは傷がつかない限りさびにくく、缶の内側に使う。
+
+@ucu 流 銅の変化を色で追う ／ 銅 Cu CuO Cu2O CuSO4 Cu(OH)2 深青色 青白色 黒色
+・銅（赤色）を加熱 → CuO（黒色）
+・CuO に希硫酸 → Cu^2+（青色の水溶液）
+・NaOH を加える → Cu(OH)2（青白色の沈殿）
+・加熱すると → CuO（黒色）に戻る
+=Cu(OH)2 に過剰の NH3 水 → [Cu(NH3)4]^2+（深青色）
+/銅を 1000 ℃以上で加熱すると、CuO ではなく赤色の Cu2O ができる。
+
+@urefine 流 電解精錬で、不純物はどこへ行くか ／ 電解精錬 陽極泥 粗銅 純銅 陽極 陰極
+・粗銅を陽極、純銅を陰極にする
+?不純物は Cu よりイオンになりやすいか|いいえ|Ag・Au：溶けずに落ちて陽極泥|はい
+?硫酸塩が沈殿するか|はい|Pb：PbSO4 になって陽極泥に混ざる|いいえ
+=Zn・Fe・Ni：イオンになって溶液に残る
+/電圧を低く保つので、陰極に析出するのは Cu だけ。
+
+@ucuso4 表 硫酸銅(Ⅱ)五水和物を加熱すると ／ CuSO4 五水和物 水和水 青色 無水 式量 白色 加熱
+!物質|式量|色
+CuSO4・5H2O|250|青
+CuSO4・H2O|178|淡青
+CuSO4|160|白
+CuO（さらに高温）|80|黒
+/減った式量を 18 で割ると、失われた水の数が分かる。250−178＝72 なので、水4つ分。
+
+@uag 表 ハロゲン化銀の比べ方 ／ ハロゲン化銀 AgBr AgI AgF AgCl 感光性 チオ硫酸ナトリウム
+!|色|水|アンモニア水
+AgF|−|溶ける|−
+AgCl|白|溶けにくい|溶ける
+AgBr|淡黄|溶けにくい|少し溶ける
+AgI|黄|溶けにくい|ほとんど溶けない
+/Na2S2O3 水溶液には、AgCl・AgBr・AgI のどれも錯イオンになって溶ける。光が当たると分解して Ag ができ、黒くなる。
+
+@uacid 流 その金属は酸に溶けるか ／ 塩酸 希硫酸 王水 希硝酸 熱濃硫酸 イオン化傾向 溶かす
+?H2 よりイオン化傾向が大きいか|いいえ|Cu・Hg・Ag は硝酸か熱濃硫酸、Pt・Au は王水|はい
+?Pb か|はい|塩酸・希硫酸では、表面に PbCl2・PbSO4 ができてほとんど溶けない|いいえ
+?濃硝酸に Fe・Ni・Al か|はい|不動態になって溶けない|いいえ
+=溶ける。塩酸・希硫酸なら H2 が出る
+
+@uline 語 イオン化列 ／ イオン化傾向 イオン化列 電池 負極 起電力 還元力 反応性
+★貸そうかな、まああてにすんな、ひどすぎる借金
+K、Ca、Na、Mg、Al、Zn、Fe、Ni、Sn、Pb、(H2)、Cu、Hg、Ag、Pt、Au
+/Li は K の左。電池では、左側の金属が負極になり、離れているほど起電力が大きい。
+
+@ureact 表 イオン化列と反応のまとめ ／ イオン化傾向 冷水 熱水 高温の水蒸気 水と反応 水素を発生
+!相手|反応する金属
+冷水|Li、K、Ca、Na
+熱水|Mg（冷水とはほとんど反応しない）
+高温の水蒸気|Al、Zn、Fe
+塩酸・希硫酸|Pb より左（Pb はほとんど溶けない）
+硝酸・熱濃硫酸|Cu、Hg、Ag まで
+王水|Pt、Au まで
+
+@ucond 語 電気と熱の伝えやすさ ／ 伝導性 電気伝導 熱伝導 展性 延性 金属光沢 熱と電気 電気をよく
+★銀・銅・金・アル
+Ag＞Cu＞Au＞Al の順
+/メダルの順（金銀銅）とは違う。導線に銅を使うのは、2番目に電気を通し、銀よりずっと安いから。展性・延性が最も大きいのは金。
+
+@rcrmn 表 クロムとマンガンの色 ／ Cr2O72− CrO42− KMnO4 MnO4− Cr3+ Mn2+ クロム マンガン
+!化学種|酸化数|色
+CrO4^2−|＋6|黄
+Cr2O7^2−|＋6|橙赤
+Cr^3+|＋3|緑
+MnO4^−|＋7|赤紫
+MnO2|＋4|黒
+Mn^2+|＋2|淡桃
+/2CrO4^2−＋2H^+⇄Cr2O7^2−＋H2O。酸化数は ＋6 のままなので、酸化還元ではない。
+
+@rhalf 流 半反応式は4手でつくる ／ 半反応式 酸化剤 還元剤 e− 電子 MnO4− Cr2O72−
+・①反応の前後の物質を書く：MnO4^−→Mn^2+
+・②O の数を H2O で合わせる：右に 4H2O
+・③H の数を H^+ で合わせる：左に 8H^+
+・④電荷を e^− で合わせる：左に 5e^−
+=MnO4^−＋8H^+＋5e^−→Mn^2+＋4H2O
+/検算：e^− の数は、酸化数の変化（＋7→＋2 で5）と一致する。
+
+@ragent 表 よく使う酸化剤・還元剤 ／ 酸化剤 還元剤 KMnO4 H2O2 SO2 H2S 硝酸 半反応式
+!酸化剤|電子を受け取る式
+MnO4^−|MnO4^−＋8H^+＋5e^−→Mn^2+＋4H2O
+Cr2O7^2−|Cr2O7^2−＋14H^+＋6e^−→2Cr^3+＋7H2O
+H2O2|H2O2＋2H^+＋2e^−→2H2O
+!還元剤|電子を出す式
+H2S|H2S→S＋2H^+＋2e^−
+SO2|SO2＋2H2O→SO4^2−＋4H^+＋2e^−
+Fe^2+|Fe^2+→Fe^3+＋e^−
+
+@rjudge 流 酸化還元反応かどうかの判定 ／ 酸化還元反応 酸化数 酸化還元 酸化され 還元され 単体
+?単体が出てくる、または消えるか|はい|酸化還元（同素体どうしの変化は除く）|いいえ
+?酸化数が変わる原子があるか|はい|酸化還元|いいえ
+=酸と塩基の反応、沈殿、錯イオンの生成など
+/先に単体を探すと、ほとんどの式は計算しないで判定できる。
+
+@rnum 表 酸化数の例外 ／ 酸化数 H2O2 NaH FeS2 過酸化 −1
+!原子|ふつう|例外
+H|＋1|金属の水素化物 NaH では −1
+O|−2|過酸化物 H2O2 では −1
+S|化合物で決まる|FeS2 では −1
+Cl|−1|HClO は ＋1、KClO3 は ＋5
+/単体は 0、イオンは電荷と同じ。化合物全体の和が 0 になることで検算する。
+
+@hal 表 ハロゲンの単体 ／ ハロゲン F2 Br2 I2 フッ素 臭素 ヨウ素 塩素 単体
+!単体|常温の姿|水素との反応
+F2|淡黄色の気体|冷暗所でも爆発的
+Cl2|黄緑色の気体|光で爆発的
+Br2|赤褐色の液体|高温で反応
+I2|黒紫色の固体|高温で一部が反応
+/下へ行くほど分子が大きく、沸点が高い。酸化力は逆に上ほど強い。F2 は水とも激しく反応し、O2 を出す。
+
+@hf 語 フッ化水素とフッ素の例外 ／ フッ化水素 HF AgF フッ化水素酸 ガラス 沸点 ポリエチレン
+★弱いのに高い、溶けて溶かす
+弱い＝HF は弱酸、高い＝沸点が高い
+溶けて＝AgF は水に溶ける、溶かす＝HF はガラスを溶かす
+/ハロゲンの問題で例外が問われたら、まずこの4つを当てはめる。
+
+@hwhy 深 HF が例外になる理由 ／ HF 水素結合 HI HBr 沸点 酸の強さ ハロゲン化水素 結合
+【沸点】HF は分子間に水素結合をつくるので、とび抜けて高い。HCl、HBr、HI は、分子量が大きいほどファンデルワールス力が強く、沸点が高い。
+【酸の強さ】H−F の結合はとても強く、水中で H^+ が離れにくい。下へ行くほど結合が弱くなり、強い酸になる。
+/沸点は「分子どうし」、酸の強さは「分子の中」の結合の話。別々に考える。
+
+@hrepl 流 ハロゲンの置きかえは起こるか ／ 酸化力 ヨウ化カリウム KI KBr Br2 I2 Cl2 ハロゲン 遊離
+・酸化力は F2＞Cl2＞Br2＞I2（周期表の上ほど強い）
+?加えた単体のほうが、相手より上にあるか|いいえ|反応しない（例：I2 と KCl）|はい
+=相手のイオンから電子を奪う。Cl2＋2KI→2KCl＋I2
+/I2 ができると、デンプンで青紫色になる。KI 水溶液では I3^− になって褐色に見える。
+
+@hoxo 表 塩素のオキソ酸 ／ オキソ酸 HClO 次亜塩素酸 塩素酸 HClO4 過塩素酸 酸化数
+!名前|化学式|Cl の酸化数
+次亜塩素酸|HClO|＋1
+亜塩素酸|HClO2|＋3
+塩素酸|HClO3|＋5
+過塩素酸|HClO4|＋7
+/「次亜→亜→なし→過」の順に O が1つずつ増える。酸の強さも、この順に強くなる。酸化作用で漂白に使うのは HClO。
+
+@scontact 流 接触法の流れ ／ 接触法 V2O5 SO3 発煙硫酸 FeS2 黄鉄鉱 硫酸の
+・S や FeS2 を燃やす → SO2
+・2SO2＋O2⇄2SO3（触媒 V2O5）
+・SO3 を濃硫酸に吸収させる → 発煙硫酸
+=希硫酸でうすめて濃硫酸にする
+/SO3 を水に直接入れないのは、激しい発熱で霧になり、吸収しにくいから。S 原子の数は変わらないので、S 1 mol から H2SO4 1 mol。
+
+@sprop 表 濃硫酸の性質と使い道 ／ 濃硫酸 脱水 吸湿 不揮発性 酸化作用 溶解熱
+!性質|使われる場面
+不揮発性|NaCl から HCl を追い出す
+吸湿性|気体の乾燥剤
+脱水作用|C12H22O11→12C＋11H2O（黒くなる）
+酸化作用（加熱時）|Cu を溶かして SO2 を出す
+溶解熱が大きい|水に濃硫酸を少しずつ加えてうすめる
+
+@swhich 流 硫酸のどの性質を使ったか ／ 濃硫酸 希硫酸 酸化作用 脱水作用 強酸 不揮発性 性質
+?うすい硫酸か|はい|強酸としての反応（H2 の発生、弱酸の遊離）|いいえ
+?Cu や Ag と加熱したか|はい|酸化作用（SO2 が出る）|いいえ
+?H と O が水の形で奪われたか|はい|脱水作用|いいえ
+?塩から HCl や HF が出たか|はい|不揮発性|いいえ
+=気体や空気の水分を取った：吸湿性
+
+@sso2 表 SO2 の2つの顔 ／ SO2 二酸化硫黄 H2S 還元剤 酸化剤 白く濁
+!相手|SO2 の役割|反応
+I2|還元剤|I2＋SO2＋2H2O→2HI＋H2SO4
+H2S|酸化剤|SO2＋2H2S→3S＋2H2O
+/S の酸化数は SO2 で ＋4。上（＋6）にも下（0）にも動けるので、両方の役割ができる。H2S は −2 で最も低く、還元剤にしかなれない。
+
+@sallo 語 同素体をもつ元素 ／ 同素体 斜方硫黄 黒鉛 ダイヤモンド オゾン 赤リン ゴム状
+★SCOP（スコップ）で掘る同素体
+S：斜方硫黄、単斜硫黄、ゴム状硫黄
+C：ダイヤモンド、黒鉛、フラーレン
+O：酸素 O2、オゾン O3
+P：黄リン、赤リン
+/同素体は「同じ元素の単体」。H2O と H2O2 のような化合物どうしは、同素体ではない。
+
+@nost 流 オストワルト法の流れ ／ オストワルト HNO3 白金 NO NO2 硝酸の アンモニアの酸化
+・①4NH3＋5O2→4NO＋6H2O（触媒 白金）
+・②2NO＋O2→2NO2（自然に進む）
+・③3NO2＋H2O→2HNO3＋NO（NO は②へ戻す）
+=全体：NH3＋2O2→HNO3＋H2O
+/NO をすべて再利用すれば、N 原子の数は変わらない。だから NH3 1 mol から HNO3 1 mol。
+
+@nhaber 深 ハーバー・ボッシュ法の条件 ／ ハーバー アンモニア 平衡 触媒 四酸化三鉄 高圧 N2
+N2＋3H2⇄2NH3（右向きは発熱、気体の分子が減る）
+【圧力】高いほど右へ動く → 高圧にする。
+【温度】低いほど右へ動くが、反応が遅すぎる → 400〜600 ℃にする。
+【触媒】速さを上げるだけで、平衡の位置は変えない。
+/「平衡で得する条件」と「速さで得する条件」を分けて考える。温度だけは、2つが対立する。
+
+@ncat 語 工業的製法の触媒 ／ 触媒 V2O5 白金 Fe3O4 接触法 オストワルト ハーバー
+★ハテ、オプションはセバスチャン
+ハ＝ハーバー法 → テ＝鉄（主成分 Fe3O4）
+オ＝オストワルト法 → プ＝プラチナ Pt
+セ＝接触法 → バ＝バナジウム（V2O5）
+/アンモニアソーダ法は触媒を使わない。ここを問う誤文も多い。
+
+@nox 表 窒素の酸化数を一列に ／ 窒素 NO NO2 NH3 HNO3 酸化数 N2
+!酸化数|物質|特徴
+−3|NH3|塩基性。還元剤になる
+0|N2|三重結合で反応しにくい
+＋2|NO|無色。空気で NO2 に
+＋4|NO2|赤褐色。水で硝酸に
+＋5|HNO3|強い酸化剤
+/端の −3 と ＋5 は一方向にしか動けない。だから HNO3 は酸化剤になる。
+
+@nacid 表 濃硝酸と希硝酸 ／ 濃硝酸 希硝酸 NO2 NO 褐色びん 硝酸 Cu
+!|希硝酸|濃硝酸
+Cu と出す気体|NO（無色）|NO2（赤褐色）
+Fe・Ni・Al|溶ける|不動態
+係数の覚え方|3Cu と 8HNO3|Cu と 4HNO3
+/光で 4HNO3→4NO2＋2H2O＋O2 と分解するので、褐色びんに入れる。水素よりイオン化傾向が小さい Cu、Hg、Ag も溶かす。
+
+@phos 表 黄リンと赤リン ／ 黄リン 赤リン リン P4 マッチ 自然発火
+!|黄リン|赤リン
+つくり|P4 分子|多数の P がつながる
+毒性|猛毒|少ない
+空気中|自然発火する|安定
+CS2|溶ける|溶けない
+保存・用途|水中に保存|マッチの側薬
+/黄リンが不安定なのは、P4 の正四面体で結合が無理に曲がっているから（高校範囲外）。
+
+@phac 流 リンから肥料まで ／ リン酸 P4O10 過リン酸石灰 リン H3PO4 十酸化四リン
+・P4＋5O2→P4O10（白い粉末、強い吸湿性）
+・P4O10＋6H2O→4H3PO4（水を加えて加熱）
+=リン鉱石に硫酸を加えると、過リン酸石灰になる
+/Ca3(PO4)2＋2H2SO4→Ca(H2PO4)2＋2CaSO4。水に溶けにくい Ca3(PO4)2 を、溶ける Ca(H2PO4)2 に変えて、植物が吸収できるようにする。
+
+@fert 語 肥料の三要素 ／ 肥料 三要素 カリウム 窒素 植物 リン
+★葉・花・根に NPK
+N（窒素）＝葉や茎、P（リン）＝花や実、K（カリウム）＝根
+/N の肥料は硫酸アンモニウムや尿素、P は過リン酸石灰、K は塩化カリウムや硫酸カリウム。
+
+@ksi 表 共有結合の結晶を比べる ／ ダイヤモンド 黒鉛 ケイ素 二酸化ケイ素 半導体 共有結合 SiO2
+!物質|結合の数|性質
+ダイヤモンド|C が4本|非常に硬い。電気を通さない
+黒鉛|C が3本|やわらかい。電気を通す
+ケイ素|Si が4本|半導体
+二酸化ケイ素|Si が4本、O が2本|硬い。融点が高い
+/黒鉛は、余った価電子が層の中を動くので電気を通す。層と層の間は弱い力なので、はがれやすい。
+
+@ksilica 流 二酸化ケイ素からシリカゲルへ ／ シリカゲル 水ガラス ケイ酸 SiO2 Na2SiO3 ケイ酸ナトリウム
+・SiO2 を NaOH と融解 → Na2SiO3
+・水を加えて熱する → 水ガラス（粘りのある液体）
+・塩酸を加える → ケイ酸（白いゲル状の沈殿）
+=加熱して乾燥 → シリカゲル（多孔質）
+/塩酸を加える反応は「弱酸の遊離」。シリカゲルは、表面の −OH が水分子と水素結合して吸着する。
+
+@kco 表 CO と CO2 の違い ／ CO CO2 一酸化炭素 二酸化炭素 石灰水 有毒 還元性
+!|CO|CO2
+水|溶けにくい|少し溶けて弱い酸性
+酸化物の種類|酸性酸化物ではない|酸性酸化物
+毒性|有毒（ヘモグロビンと結合）|ふつうの濃度では低い
+石灰水|変化なし|白く濁る
+高温で|還元作用。青い炎で燃える|燃えない
+
+@kglass 表 ガラスの種類 ／ ガラス ソーダ石灰ガラス ホウケイ酸 石英ガラス 鉛ガラス 光ファイバー セラミックス
+!種類|特徴と用途
+ソーダ石灰ガラス|安く、最も多い。窓、びん
+ホウケイ酸ガラス|熱に強い。実験器具
+鉛ガラス|屈折率が大きい。レンズ、放射線の遮蔽
+石英ガラス|SiO2 だけ。光ファイバー、耐熱器具
+/ガラスは原子の並びが不規則な非晶質。決まった融点がなく、熱すると次第にやわらかくなる。
+
+@doxide 流 酸化物の分類 ／ 酸性酸化物 塩基性酸化物 両性酸化物 酸化物 CO NO CaO
+?非金属元素の酸化物か|はい|酸性酸化物。ただし CO と NO は当てはまらない|いいえ
+?Al・Zn・Sn・Pb の酸化物か|はい|両性酸化物|いいえ
+=塩基性酸化物（Na2O、CaO、MgO、CuO、Fe2O3 など）
+/水に溶けるかどうかは別の話。SiO2 は水に溶けないが、塩基と反応するので酸性酸化物。
+
+@dsalt 流 塩の水溶液は何性か ／ 塩 加水分解 正塩 酸性塩 弱塩基性 液性 NaHSO4 弱酸
+・塩のもとになった酸と塩基を書く
+?弱酸と強塩基の塩か|はい|塩基性：Na2CO3、NaHCO3、CH3COONa|いいえ
+?強酸と弱塩基の塩か|はい|酸性：NH4Cl、CuSO4、AlCl3|いいえ
+=強酸と強塩基：中性。ただし NaHSO4 は H^+ を出して酸性
+/「酸性塩」は化学式に H が残るという意味。液が酸性という意味ではない。
+
+@doxo 深 オキソ酸の強さの決まり方 ／ オキソ酸 酸の強さ H2SO4 HNO3 H3PO4 強い酸 酸化数
+【同じ元素なら】O が多く、中心の原子の酸化数が大きいほど強い。H2SO4＞H2SO3、HNO3＞HNO2。
+【同じ周期なら】右の元素ほど強い。HClO4＞H2SO4＞H3PO4。
+/理由：O や中心の原子が電子を引くと、O−H の電子も引かれて H^+ が離れやすくなる。
+
+@dweak 流 弱酸の遊離は起こるか ／ 弱酸 遊離 強酸 炭酸塩 塩酸 CO2 亜硫酸
+・酸の強さ：HCl・H2SO4＞H2SO3＞CH3COOH＞H2CO3＞H2S
+?加えた酸は、塩のもとの酸より強いか|いいえ|反応しない|はい
+=弱いほうの酸が出てくる。CaCO3 と塩酸 → CO2
+/強い酸が H^+ を押しつけ、弱い酸のイオンが受け取る。弱塩基の遊離（NH4Cl と Ca(OH)2）も同じ考え方。
+
+@tperiod 表 周期表で見る性質の変わり方 ／ 周期表 イオン化エネルギー 原子半径 電気陰性度 陽性 陰性 周期
+!性質|同じ周期で右へ|同じ族で下へ
+原子半径|小さくなる|大きくなる
+イオン化エネルギー|大きくなる|小さくなる
+電気陰性度|大きくなる|小さくなる
+金属性（陽性）|弱くなる|強くなる
+/右へ行くと原子核の正電荷が増え、電子が強く引かれる。下へ行くと最外殻が遠くなる。貴ガスの電気陰性度は考えない。
+
+@tcryst 表 結晶の種類と見分け方 ／ 結晶 イオン結晶 分子結晶 共有結合 融点 金属結合 融解 昇華
+!結晶|電気伝導性|例
+イオン結晶|固体は通さない。融解液・水溶液は通す|NaCl
+分子結晶|通さない|I2、CO2
+共有結合の結晶|通さない（黒鉛は通す）|SiO2
+金属結晶|通す|Fe、Cu
+/融点は、分子結晶が低く、共有結合の結晶が非常に高い。
+
+@tnoble 表 貴ガスの特徴と用途 ／ 貴ガス 希ガス He Ar アルゴン ヘリウム 価電子 ネオン
+!貴ガス|特徴・用途
+He|最も沸点が低い。気球、冷却剤。最外殻電子は2個
+Ne|放電で赤橙色。ネオンサイン
+Ar|空気の約 0.9％。溶接や電球の封入ガス
+/価電子はどれも 0 個、単原子分子。電子配置が安定なのでイオンになりにくく、イオン化エネルギーは同じ周期で最大。
+
+@ttrans 表 典型元素と遷移元素 ／ 遷移元素 典型元素 最外殻 内側の電子殻 有色 触媒 複数の酸化数
+!|典型元素|遷移元素
+似ているのは|縦（同族）|横（同周期）も似る
+最外殻電子|族で変わる|ほぼ 1〜2 個
+酸化数|決まったものが多い|複数とる
+イオンの色|無色が多い|有色が多い
+/遷移元素では、増えた電子が内側の殻に入る。だから最外殻が変わらず、隣どうしで性質が似る。
+
+@tliquid 語 常温で液体の単体 ／ 水銀 臭素 Hg Br2 常温で液体
+★水くさい液体
+水＝水銀 Hg、くさい＝臭素 Br2
+/常温で気体の単体は H2、N2、O2、F2、Cl2 と貴ガス（同素体の O3 を除く）。残りはすべて固体なので、「液体2つ、気体は右上」と整理できる。
+
+@tcrust 語 地殻と空気の成分 ／ 地殻 アルゴン 空気の 体積の割合 存在 二酸化ケイ素
+★おしある鉄
+地殻の質量の割合：O＞Si＞Al＞Fe（お・し・ある・鉄）
+/金属で最も多いのは Al。空気の体積の割合は N2 78％、O2 21％、Ar 0.9％、CO2 約 0.04％。
+
+@tpolar 表 分子の形と極性 ／ 極性 無極性 折れ線 直線形 分子の形 正四面体 三角錐
+!分子|形|極性
+CO2|直線形|無極性
+CH4・CCl4|正四面体形|無極性
+H2O・H2S・SO2|折れ線形|極性
+NH3|三角錐形|極性
+HCl|直線形|極性
+/結合に極性があっても、形が対称なら打ち消し合って無極性になる。結合と形の2段階で考える。
+
+@malloy 表 合金のまとめ ／ 合金 黄銅 青銅 ジュラルミン ステンレス鋼 はんだ 白銅 ニクロム
+!合金|主な成分|特徴
+黄銅|Cu、Zn|加工しやすい。楽器
+青銅|Cu、Sn|さびにくい。銅像
+白銅|Cu、Ni|硬貨
+ステンレス鋼|Fe、Cr、Ni|さびにくい
+ジュラルミン|Al、Cu、Mg、Mn|軽くて強い。航空機
+ニクロム|Ni、Cr|電気抵抗が大きい
+
+@mgoro 語 銅の合金 ／ 黄銅 青銅 白銅 合金 スズ ニッケル
+★黄身に会えん、青い鈴、白い日記
+黄銅＝亜鉛 Zn、青銅＝スズ Sn、白銅＝ニッケル Ni（どれも相手は Cu）
+/真ちゅうは黄銅、ブロンズは青銅の別名。
+
+@mstore 表 試薬の保存法 ／ 保存 石油 褐色びん 水中 ポリエチレン 密閉
+!試薬|保存法と理由
+Na・K|石油中（水や酸素と反応）
+黄リン|水中（空気中で自然発火）
+HF の水溶液|ポリエチレン容器（ガラスを溶かす）
+濃硝酸・AgNO3|褐色びん（光で分解）
+NaOH|密閉（潮解し、CO2 を吸収）
+/NaOH の水溶液のびんには、ゴム栓を使う。ガラス栓だと、溶けたガラスの成分で固着する。
+
+@muse 表 物質と身近な用途 ／ 用途 利用 造影剤 凍結防止 漂白 胃薬 顔料 食品 人間生活
+!物質|用途
+NaHCO3|ベーキングパウダー、胃薬
+CaCl2|乾燥剤、凍結防止剤
+BaSO4|X線撮影の造影剤
+CaO|食品の乾燥剤、発熱剤
+Al(OH)3|胃薬
+TiO2|白色顔料、光触媒
+さらし粉・NaClO|漂白、殺菌
+
+@qcalc 流 無機の計算は、この型で解く ／ 計算問題 何g 何mol 求めよ 標準状態 純度 何L
+・分かっている量を mol にする（質量÷式量、体積÷22.4、濃度×体積）
+・反応式の係数の比で、求める物質の mol にする
+?溶液の一部だけを使ったか|はい|全体の量に戻してから次へ|いいえ
+・聞かれている単位（g、L、％）に直す
+=桁と、％が 100 を超えないことを確かめる
+/反応が何段階もあるときは、途中を計算しない。原子の数（S、N、Fe など）が変わらないことを使う。
+
+@qtitr 流 酸化還元滴定の解き方 ／ 滴定 KMnO4 硫酸酸性 Fe2+ シュウ酸 過マンガン酸 mL
+・酸化剤と還元剤の、電子の数を調べる
+・（酸化剤の mol×受け取る数）＝（還元剤の mol×出す数）
+・滴下量から未知の mol を求める
+=うすめた割合を戻して、もとの濃度にする
+/MnO4^− は5個、Cr2O7^2− は6個受け取る。Fe^2+ は1個、H2O2 と (COOH)2 は2個出す。硫酸を使うのは、塩酸だと Cl^− が酸化され、硝酸だと自分が酸化剤になるから。
+
+@qback 深 ヨウ素滴定と逆滴定 ／ ヨウ素滴定 逆滴定 Na2S2O3 チオ硫酸 デンプン 余った オゾン
+【ヨウ素滴定】酸化剤を KI と反応させて I2 を出し、Na2S2O3 で滴定する。I2＋2Na2S2O3→2NaI＋Na2S4O6 なので、I2 の2倍を使う。デンプンの青紫色が消えたら終点。
+【逆滴定】吸収させた酸の残りを、塩基で滴定する。酸の H^+ の合計＝塩基の合計。
+/どちらも「直接はかれないものを、はかれるものに置きかえる」方法。
+
+@qtg 流 加熱による質量変化の読み方 ／ 質量変化 加熱 残った 式量 固体の質量 熱分解 曲線 分解
+・最初の質量÷式量で、物質量を求める
+・残った質量÷物質量で、残った固体の式量を出す
+・減った式量から、出ていったものを決める
+=18 なら H2O、28 なら CO、44 なら CO2、16 なら O
+/金属原子の数は変わらない。だから、最初に求めた物質量を最後まで使える。
+
+@qelec 流 水溶液の電気分解：電極で起こること ／ 電気分解 陽極 陰極 白金電極 電極 電解 炭素電極
+・陰極：Cu^2+ や Ag^+ があれば金属が析出。なければ H2
+?陽極は Cu や Ag か|はい|電極そのものが溶ける|いいえ
+?Cl^− や I^− があるか|はい|Cl2 や I2 が出る|いいえ
+=O2 が出る
+/電子の物質量は、電流（A）×時間（s）÷96500。陽極と陰極で、流れる電子の量は同じ。
+
+@qyield 表 工業的製法の「何 mol から何 mol」 ／ 計算問題 何kg 何t 理論上 接触法 オストワルト 銑鉄
+!製法|原料と製品の物質量の比
+接触法|S：H2SO4＝1：1、FeS2：H2SO4＝1：2
+オストワルト法|NH3：HNO3＝1：1（NO を再利用）
+アンモニアソーダ法|NaCl：Na2CO3＝2：1
+製鉄|Fe2O3：Fe＝1：2
+ハーバー法|N2：NH3＝1：2
+/途中の式を全部書かなくても、目印の原子（S、N、Na、Fe）の数をそろえれば比が出る。
+
+@xtf 流 正誤問題の考え方 ／ 知識問題 正しいもの 誤っているもの 適当でない 誤り
+・「誤っているもの」か「正しいもの」かに、まず印をつける
+・「すべて」「だけ」「必ず」がある文は、例外を1つ探す
+?自信をもって判定できるか|いいえ|化学式や反応式を書いて確かめる|はい
+・残った選択肢を、知識の確かな順に決めていく
+=選んだ数が、問題の条件（1つまたは2つ）に合うか確認
+/誤文は、1か所だけ変えてあることが多い。物質名・色・酸化数・条件（濃い、うすい、過剰）を疑う。
+
+@xguess 流 物質を推定する問題の考え方 ／ 推定問題 推定 A〜 いずれか 水溶液A あてはまる
+・全部を表にして、候補を書き並べる
+・色、におい、炎色など、1つに決まる手がかりから使う
+?1つに決まったか|いいえ|別の操作と重ね、両方に合う候補を残す|はい
+・決まったものを候補から消し、次へ進む
+=最後に、全部の条件をもう一度当てはめて確かめる
+/「沈殿しない」「変化がない」も大事な手がかり。
+
+@xexc 表 狙われやすい例外 ／ 例外 だけ ただし AgF CO HF 誤っている
+!きまり|例外
+非金属の酸化物は酸性|CO、NO
+ハロゲン化銀は溶けにくい|AgF は溶ける
+ハロゲン化水素は強酸|HF は弱酸
+2族は炎色反応を示す|Be、Mg は示さない
+硫化物は黒い|ZnS 白、CdS 黄、MnS 淡桃
+酸性の気体に濃硫酸|H2S は使えない
+水素より左の金属は塩酸に溶ける|Pb はほとんど溶けない
+`;
+const CKIND = { 語: "語呂合わせ", 表: "総まとめ", 流: "フローチャート", 深: "もっと深く" };
+const cardHTML = (k, t, ls) => {
+  let b = "", arrow = "", tb = "";
+  const flush = () => { if (tb){ b += `<div class="mt2">${tb}</div>`; tb = ""; } };
+  const step = h => { b += (arrow ? `<div class="fa">${arrow}</div>` : "") + h; arrow = "↓"; };
+  ls.forEach(l => {
+    const c = l[0], r = chem(l.slice(1));
+    if (c === "/"){ flush(); b += `<p class="mn">${r}</p>`; }
+    else if (c === "★") b += `<p class="mg">${r}</p>`;
+    else if (k === "流" && c === "?"){ const [q, y, x, n] = r.split("|"); step(`<div class="fd"><div class="fq">${q}</div><i>${y}→</i><div class="fx">${x}</div></div>`); arrow = `↓ ${n}`; }
+    else if (k === "流" && c === "・") step(`<div class="fb">${r}</div>`);
+    else if (k === "流" && c === "=") step(`<div class="fb fe">${r}</div>`);
+    else if (k === "表"){ const h = c === "!"; tb += `<div class="tr2${h ? " th2" : ""}">${chem(h ? l.slice(1) : l).split("|").map(x => `<span>${x}</span>`).join("")}</div>`; }
+    else b += `<p>${chem(l).replace(/【(.*?)】/g, "<b>【$1】</b>")}</p>`;
+  });
+  flush();
+  return `<div class="card k${"語表流深".indexOf(k)}"><div class="ct"><span>${CKIND[k]}</span>${chem(t)}</div>${b}</div>`;
+};
+const CARDS = CARD_SRC.trim().split(/\n\s*\n(?=@)/).map(b => {
+  const [h, ...ls] = b.trim().split("\n"), m = h.match(/^@(\S+) (.) (.+?) ／ (.+)$/);
+  return { id: m[1], k: m[2], t: m[3], w: m[4].split(" "), h: cardHTML(m[2], m[3], ls) };
+});
+// 図のテーマに対応するカード（図のある問題で優先する）
+const FIGCARD = {alCell:"lcell", solvay:"asolvay", alGraph:"lgraph", flame:"pflame", blastFurnace:"fblast", cuRefine:"urefine", contact:"scontact", ostwald:"nost", redoxTitr:"qtitr", tgOx:"qtg", tgCu:"qtg", limeCycle:"ecycle", gypsum:"ename", phosphorus:"phos", complexes:"ctable", cisTrans:"cname", silverHalide:"uag", amphoteric:"pohflow", sepFlow:"psep", sepFull:"psep", sulfidePH:"psulf", chromate:"pcro4", bufferNH4:"pwhy", passive:"lpass", group1:"aalkali", oxNum:"rnum", oxides:"doxide", glass:"kglass", alloy:"malloy", hyper:"hoxo", hxStrength:"hwhy", sulfurAllo:"sallo", oxygenAllo:"sallo", ammoniaYield:"nhaber", h2so4Prop:"sprop", acidDilute:"sprop", gasTable:"gdetect", dryTable:"gdry", cl2Prep:"gcl2", nh3Prep:"gdry", pptColor:"pcolor", ironTest:"firon", plating:"fmekki", rustDrop:"frust", silicaGel:"ksilica", znsCell:"tcryst"};
+// 問題とカードの近さ：解説の要点に出る語ほど重く数える
+const cardRel = (() => {
+  const memo = new Map(), plain = t => String(t || "").replace(/<[^>]+>/g, "").replace(/\^/g, "").replace(/＋(?=[^A-Z0-9])/g, "+");
+  const rx = CARDS.map(c => c.w.map(w => { const e = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return new RegExp(/^[A-Za-z0-9()\[\]+−]+$/.test(w) ? `(?<![A-Za-z\\]])${e}(?![A-Za-z0-9(])` : e); }));
+  return d => {
+    if (memo.has(d.id)) return memo.get(d.id);
+    const e = EXP[d.id] || { 判: [] }, f = [[3, [e.覚, e.着, e.問, e.答]], [2, [d.a, d.unit, ...d.tags]], [1.5, [e.知, e.迷, e.検, e.補, e.想, ...e.判]], [1, [d.q]]].map(([v, t]) => [v, plain(t.join(" "))]);
+    const s = rx.map((ws, i) => ws.reduce((t, r) => { const x = f.find(([, t]) => r.test(t)); return t + (x ? x[0] : 0); }, 0) / Math.sqrt(ws.length) + (d.fig && FIGCARD[d.fig] === CARDS[i].id ? 3 : 0));
+    memo.set(d.id, s); return s;
+  };
+})();
+const nearOf = ds => { // 考え方の近い問題を、近い順に並べる
+  const v = CARDS.map((_, i) => Math.max(...ds.map(d => cardRel(d)[i]))), len = a => Math.hypot(...a) || 1, l = len(v);
+  return DB.filter(d => !ds.includes(d) && EXP[d.id]).map(d => { const w = cardRel(d); return [w.reduce((t, x, i) => t + x * v[i], 0) / l / len(w), d]; }).filter(x => x[0] > .3).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+};
+// 余白の大きさに合うカードを選ぶ道具。使うたびにカードの高さを測り、同じカードが続かないように選ぶ
+function moreMaker(){
+  const m = document.createElement("div"); m.className = "sheet bsheet asheet meas";
+  const rl = d => `<li><b>${noOf(d)}</b> ${chem(EXP[d.id].覚)}</li>`, rv = `<div class="card k4"><div class="ct"><span>いっしょに復習</span>つながる問題の「今回の暗記」</div><ul>`;
+  const wrap = (a, b) => `<div class="more"><div class="mh">もっと深く<small>この問題につながる知識と考え方</small></div><div class="mcs"><div class="mc">${a}</div><div class="mc">${b}</div></div></div>`;
+  m.innerHTML = wrap(CARDS.map(c => c.h).join(""), rv + DB.map(rl).join("") + "</ul></div>");
+  document.querySelector(".desk").append(m);
+  const px = e => e.getBoundingClientRect(), more = px(m.querySelector(".more")), [c1, c2] = m.querySelectorAll(".mc");
+  const GAP = 8, HEAD = px(c1).top - more.top + 18, hs = [...c1.children].map(e => px(e).height + GAP), lh = new Map([...c2.querySelectorAll("li")].map((e, i) => [DB[i].id, px(e).height])), RV = px(c2.querySelector("ul")).top - px(c2).top + 12 + GAP;
+  m.remove();
+  const use = CARDS.map(() => 0), last = CARDS.map(() => -99); let page = 0;
+  return (free, ds) => {
+    page++; let room = [free - HEAD, free - HEAD]; const col = ["", ""], kinds = {}, on = new Set();
+    if (room[0] < 60) return null;
+    const rel = CARDS.map((_, i) => Math.max(...ds.map(d => cardRel(d)[i]))), peak = Math.max(...rel);
+    for (;;){
+      const c = room[0] >= room[1] ? 0 : 1; let best = -1, top = 0;
+      CARDS.forEach((k, i) => {
+        if (on.has(i) || hs[i] > room[c] || rel[i] < Math.max(1.1, .3 * peak)) return;
+        const s = rel[i] * (use[i] ? 1 : 1.4) / (1 + .3 * use[i]) * (page - last[i] < 5 ? .25 : 1) * Math.pow(.72, kinds[k.k] || 0);
+        if (s > top){ top = s; best = i; }
+      });
+      if (best < 0 || top < .22) break;
+      col[c] += CARDS[best].h; room[c] -= hs[best]; on.add(best); use[best]++; last[best] = page; kinds[CARDS[best].k] = (kinds[CARDS[best].k] || 0) + 1;
+    }
+    const near = nearOf(ds).slice(0, 24);
+    (room[0] >= room[1] ? [0, 1] : [1, 0]).forEach(c => {
+      let r = room[c] - RV, li = "", n = 0;
+      while (near.length && n < 9){ const j = near.findIndex(d => lh.get(d.id) <= r); if (j < 0) break; const d = near.splice(j, 1)[0]; li += rl(d); r -= lh.get(d.id); n++; }
+      if (n > 1 || (n && !col[c])) col[c] += rv + li + "</ul></div>";
+    });
+    if (!col[0] && !col[1]) return null;
+    const t = document.createElement("div"); t.innerHTML = wrap(col[0], col[1]); return t.firstChild;
+  };
+}
+
 /* ===================== 問題画面・回答解説 ===================== */
 const srcHTML = d => typeof srcOf === "function" ? srcOf(d) : "";
 const denseOf = d => (d.mm || 0) > 200 ? " dense" : "";
@@ -4475,8 +5368,31 @@ const scopeText = () => (sel.size ? "範囲：" + [...sel].map(k => k.slice(2)).
 let layJob = 0;
 function render(){
   renderScopebar();
-  layoutQ(); const job = ++layJob; settle($("qpages")).then(() => { if (job === layJob) layoutQ(); }); // 文字の読み込みが終わったら、もう一度割り付ける
-  $("apages").innerHTML = `<div class="sheet asheet"><div class="ahead"><h1>${TITLE()}　解答・解説</h1><span class="no">${esc(scopeText())}</span></div>${pick().map((d, i) => aItem(d, i + 1, true)).join("")}</div>`;
+  layoutQ(); const job = ++layJob; settle($("qpages")).then(() => { if (job === layJob) layoutQ(); }); layoutA(); settle($("apages")).then(() => { if (job === layJob) layoutA(); }); // 文字の読み込みが終わったら、もう一度割り付ける
+}
+// 長い解答から解説だけを取り出し、続きの用紙に置く部分をつくる
+function splitAns(e){
+  const p = document.createElement("div"); p.className = "aitem"; p.dataset.of = e.dataset.qid;
+  p.innerHTML = `<p class="exno">${e.querySelector(".num").textContent} の解説（問題と解答は前のページ）</p><div class="abody"></div>`;
+  p.querySelector(".abody").append(e.querySelector(".ex").parentNode); return p;
+}
+// 解答解説：A4の用紙ごとに分け、下の余白に「もっと深く」を入れる
+function layoutA(){
+  document.body.classList.add("a4");
+  const v = $("view-a"), box = $("apages"), hid = [v.hidden, box.hidden]; v.hidden = box.hidden = false;
+  const ds = pick(), mm = 96 / 25.4, H = 258 * mm;
+  box.innerHTML = `<div class="sheet asheet"><div class="ahead"><h1>${TITLE()}　解答・解説</h1><span class="no">${esc(scopeText())}</span></div>${ds.map((d, i) => aItem(d, i + 1, true)).join("")}</div>`;
+  [...box.querySelectorAll(".aitem")].forEach(e => { if (e.getBoundingClientRect().height > H) e.after(splitAns(e)); }); // 1枚に収まらない解答は、解説を次の用紙へ
+  const els = [...box.querySelectorAll(".aitem")], r = els.map(e => e.getBoundingClientRect()), more = moreMaker();
+  let sh = box.firstChild, base = sh.querySelector(".ahead").getBoundingClientRect().top, own = [];
+  const close = i => { if (!own.length) return; const m = more(H - (r[i].bottom - base), own); if (m) sh.append(m); own = []; };
+  els.forEach((e, i) => {
+    if (i && own.length && r[i].bottom - base > H){ close(i - 1); sh = document.createElement("div"); sh.className = "sheet asheet"; box.append(sh); base = r[i].top; }
+    sh.append(e); own.push(ds.find(d => d.id == (e.dataset.qid || e.dataset.of)));
+  });
+  close(els.length - 1);
+  v.hidden = hid[0]; box.hidden = hid[1];
+  document.body.classList.remove("a4");
 }
 // 問題用紙：1枚の上限（SHEETCAP）と高さの両方に収まるように、何枚かに分ける
 function layoutQ(){
@@ -4529,14 +5445,14 @@ async function makePages(list, v){
   // 1枚に収まらない解答は、「問題と解答」と「解説」の2つに分ける
   if (v === "a") [...box.querySelector(".bbody").children].forEach((e, i) => {
     if (e.getBoundingClientRect().height <= H) return;
-    const ex = e.querySelector(".ex"), p = document.createElement("div"), k = bk.findIndex(b => b.i0 === i);
-    p.className = "bk"; p.innerHTML = `<div class="aitem"><p class="exno">${e.querySelector(".num").textContent} の解説（問題と解答は前のページ）</p><div class="abody"></div></div>`;
-    p.querySelector(".abody").append(ex.parentNode); e.after(p); bk.splice(k + 1, 0, {t: "i", x: bk[k].x});
+    const k = bk.findIndex(b => b.i0 === i), p = document.createElement("div"); p.className = "bk"; p.append(splitAns(e.querySelector(".aitem")));
+    e.after(p); bk.splice(k + 1, 0, {t: "i", x: bk[k].x});
   });
   const els = [...box.querySelector(".bbody").children];
   els.forEach((e, i) => { bk[i].el = e; bk[i].hh = e.getBoundingClientRect().height; });
-  const pages = [], at = {}; let pg = null, y = 0;
-  const open = () => { pg = document.createElement("div"); pg.className = "sheet bsheet " + (v === "q" ? "qsheet" : "asheet"); pg.innerHTML = frame; pages.push(pg); y = 0; pg.units = []; };
+  const pages = [], at = {}, more = v === "a" && moreMaker(); let pg = null, y = 0;
+  const close = () => { const ds = pg ? [...pg.querySelectorAll("[data-qid],[data-of]")].map(e => DB.find(d => d.id == (e.dataset.qid || e.dataset.of))) : [], m = more && ds.length && more(H - y, ds); if (m) pg.querySelector(".bbody").append(m); };
+  const open = () => { close(); pg = document.createElement("div"); pg.className = "sheet bsheet " + (v === "q" ? "qsheet" : "asheet"); pg.innerHTML = frame; pages.push(pg); y = 0; pg.units = []; };
   bk.forEach((b, i) => {
     // 見出しだけがページの下に残らないよう、次の問題までまとめて入るかを見る
     let need = b.hh; for (let j = i; bk[j].t !== "i"; j++) need += bk[j + 1].hh;
@@ -4547,6 +5463,7 @@ async function makePages(list, v){
     if (b.t === "i" && !pg.units.includes(b.x.u)) pg.units.push(b.x.u);
     pg.form = b.x.f;
   });
+  close();
   pages.forEach((p, i) => { const [l, r] = p.querySelectorAll(".bhead span"); l.textContent = p.form + (v === "a" ? "　解答・解説" : ""); r.textContent = p.units.join("・"); p.querySelector(".bfoot").textContent = `${v === "q" ? "問題" : "解答"} ${i + 1}`; });
   box.remove(); probe.remove();
   return {pages, at};
