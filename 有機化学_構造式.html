@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有機化合物 構造式カード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap">
+<style>
+/* レイアウト：画面では机の上にA4用紙を並べた見た目、印刷時は用紙だけを出力（記述問題プリントと同じ作り） */
+:root{
+  --desk:#e6e9ee; --paper:#ffffff; --ink:#1b1d22; --muted:#6b7280; --rule:#c9ced6;
+  --accent:#1f5fa8; --warn:#c0392b; --tint:#eef3fa; --bar:#ffffff; --bar-fg:#1b1d22;
+  --serif:"Noto Serif JP","Yu Mincho","YuMincho","Hiragino Mincho ProN",serif;
+  --sans:"Noto Sans JP","Yu Gothic","YuGothic","Hiragino Sans","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --desk:#24272d; --bar:#2e3238; --bar-fg:#e9ebef; --muted:#9aa1ad; color-scheme:dark }
+}
+:root[data-theme="dark"]{ --desk:#24272d; --bar:#2e3238; --bar-fg:#e9ebef; --muted:#9aa1ad; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--sans)}
+sub,sup{font-size:.7em;line-height:0}
+
+/* ===== 操作バー ===== */
+.bar{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--bar-fg);border-bottom:1px solid var(--rule);
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.tabs{display:flex;gap:4px}
+.tabs button{font:500 14px var(--sans);border:1px solid var(--rule);background:transparent;color:inherit;padding:7px 14px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.print{font:500 14px var(--sans);border:1px solid var(--accent);background:var(--accent);color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;margin-left:auto}
+.print2{background:var(--ink);border-color:var(--ink);margin-left:0}
+.shuffle{font:700 14px var(--sans);background:var(--accent);color:#fff;border:1px solid var(--accent);padding:7px 14px;border-radius:6px;cursor:pointer}
+.foldbtn{font:500 14px var(--sans);border:1px solid var(--rule);background:transparent;color:inherit;padding:7px 12px;border-radius:6px;cursor:pointer}
+.bar.fold .scopebar,.bar.fold .hint{display:none}
+.hint{flex-basis:100%;font-size:12px;color:var(--muted);margin:0;line-height:1.6}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scopebar{flex-basis:100%;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start;font-size:13px}
+.scopebar .rowlbl{color:var(--muted);padding-top:5px;white-space:nowrap}
+.scopebar .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.chip{font:500 13px var(--sans);border:1px solid var(--rule);background:transparent;color:inherit;padding:4px 11px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.all[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.chip .n{opacity:.7;font-size:11px;margin-left:3px}
+.chip:disabled{opacity:.4;cursor:default}
+.chip.field{font-weight:700}
+.sep{width:1px;height:18px;background:var(--rule);margin:0 2px}
+.count{color:var(--muted);font-size:12px;margin-left:4px}
+.count.warn{color:var(--warn);font-weight:700}
+
+/* ===== 用紙 ===== */
+.desk{padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:auto}
+.sheet{width:210mm;height:297mm;margin:0 auto 24px;background:var(--paper);color:#1b1d22;
+  box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.08);padding:12mm 14mm;display:flex;flex-direction:column}
+.shead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.6pt solid #1b1d22;padding-bottom:2.5mm;margin-bottom:4mm}
+.shead h1{font:700 15pt var(--serif);margin:0;letter-spacing:.12em}
+.shead .no{font:400 8.5pt var(--sans);color:#6b7280;text-align:right}
+.name-row{font:400 9pt var(--sans);color:#6b7280;margin:-2mm 0 3mm;display:flex;gap:6mm}
+.name-row span{border-bottom:.6pt solid #9aa1ad;min-width:45mm;display:inline-block}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:3mm;min-height:0}
+.card{border:1pt solid #1b1d22;display:flex;flex-direction:column;min-height:0;min-width:0;position:relative}
+.card .ch{display:flex;align-items:center;gap:2mm;border-bottom:.6pt solid #c9ced6;padding:1.5mm 2mm}
+.card .num{flex:none;width:5.5mm;height:5.5mm;border:.8pt solid #1b1d22;display:grid;place-items:center;font:700 8.5pt var(--sans)}
+.card .nm{font:700 11pt/1.25 var(--serif);min-width:0}
+.card .lvb{margin-left:auto;font:700 7pt var(--sans);white-space:nowrap}
+.lv1{color:#c0392b}.lv2{color:#b7791f}.lv3{color:#6b7280}
+.card .blank{flex:1}
+.card .id{position:absolute;right:1.5mm;bottom:1mm;font:400 6.5pt var(--sans);color:#9aa1ad}
+/* 回答カード */
+.acard .fig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:1mm 2mm 0}
+.acard .fig svg{max-width:100%;max-height:100%}
+.acard .fx{font:500 8.5pt var(--sans);padding:0 2mm;text-align:center;overflow-wrap:anywhere}
+.acard .tg{display:flex;flex-wrap:wrap;gap:1mm;justify-content:center;padding:1mm 2mm}
+.tagc{font:500 6.5pt/1.5 var(--sans);color:#1f5fa8;border:.6pt solid #1f5fa8;border-radius:1mm;padding:0 1mm;white-space:nowrap}
+.acard .pt{font:400 6.8pt/1.45 var(--sans);color:#374151;padding:1mm 2mm 3.5mm;border-top:.6pt dotted #c9ced6}
+
+/* ===== データベース ===== */
+.dbtools{max-width:1000px;margin:0 auto 16px;background:var(--paper);color:#1b1d22;border-radius:8px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.dbtools .line{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.dbtools input[type=search]{flex:1 1 280px;min-width:0;font:400 15px var(--sans);padding:8px 12px;border:1px solid #c9ced6;border-radius:6px;color:#1b1d22;background:#fff}
+.dbtools select{font:400 14px var(--sans);padding:6px 8px;border:1px solid #c9ced6;border-radius:6px;background:#fff;color:#1b1d22}
+.dbtools label{font-size:13px;display:flex;gap:6px;align-items:center;color:#4b5563}
+.dbtools .chip{color:#1b1d22;font-size:12px;padding:3px 10px}
+.dbtools .res{font-size:13px;color:#4b5563;margin-left:auto}
+.dbtools .reset{font:500 13px var(--sans);border:1px solid #c9ced6;background:#fff;color:#1b1d22;border-radius:6px;padding:5px 10px;cursor:pointer}
+.grp{max-width:1000px;margin:0 auto;display:grid;gap:10px}
+.grp h2{font:700 16px var(--sans);margin:18px 0 0;color:var(--bar-fg);display:flex;gap:8px;align-items:baseline}
+.grp h2 small{font-weight:400;font-size:12px;color:var(--muted)}
+.grp h3.unit{font:700 14px var(--sans);margin:6px 0 0;color:var(--bar-fg);border-left:3px solid var(--accent);padding-left:8px}
+.dbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.dbitem{background:var(--paper);color:#1b1d22;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,.1);min-width:0}
+.dbitem.off{opacity:.5}
+.dbitem .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#6b7280}
+.dbitem h3{font:700 16px var(--serif);margin:0}
+.dbitem .dfig{height:150px;display:flex;align-items:center;justify-content:center}
+.dbitem .dfig svg{max-width:100%;max-height:100%}
+.dbitem .dfx{font:500 13px var(--sans);text-align:center}
+.dbitem .tg{display:flex;flex-wrap:wrap;gap:4px}
+.dbitem .tagc{font-size:11px;padding:0 6px;border-radius:4px}
+.dbitem p{margin:0;font:400 13px/1.6 var(--sans);color:#374151}
+.dbitem label{display:flex;gap:4px;align-items:center;cursor:pointer;color:#1b1d22;margin-left:auto}
+.empty{max-width:1000px;margin:24px auto;text-align:center;color:var(--muted)}
+.listhead{display:none}
+mark{background:#fff1a8;color:inherit}
+
+/* ===== モードの切り替えと問題集 ===== */
+.modes{display:flex;gap:4px}
+.modes button{font:700 14px var(--sans);border:1px solid var(--accent);background:transparent;color:inherit;padding:7px 12px;border-radius:6px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.cntsel{font:500 14px var(--sans);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bookbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cntsel select,.bookbar select,.bookbar button{font:500 14px var(--sans);padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bar);color:inherit;max-width:230px}
+.bookbar button{padding:7px 12px;cursor:pointer}
+.qno{font:700 .82em var(--sans);color:#1f5fa8;margin-right:.3em;margin-left:-.4em;white-space:nowrap}
+.abody.nofig{grid-template-columns:1fr}
+.toc h1{font:700 18pt var(--serif);letter-spacing:.2em;text-align:center;margin:4mm 0 6mm}
+.toc h2{font:700 12pt var(--sans);margin:5mm 0 1mm;border-bottom:1.2pt solid #1b1d22;padding-bottom:1mm}
+.toc h2 small{font-weight:400;font-size:9pt;color:#6b7280;margin-left:3mm}
+.tochead,.tocrow{display:grid;grid-template-columns:auto 1fr 22mm 20mm 20mm;gap:2mm;align-items:baseline;font:400 10pt/1.5 var(--sans)}
+.tochead{color:#6b7280;font-size:8pt}
+.tochead span:first-child{grid-column:1 / 3}
+.tochead span:not(:first-child),.tocrow span,.tocrow button:not(.tu){text-align:right}
+.tocrow i{border-bottom:1pt dotted #9aa1ad;transform:translateY(-1mm)}
+.tocrow button{font:inherit;color:#1f5fa8;background:none;border:0;padding:0;cursor:pointer}
+.tocrow button:hover{text-decoration:underline}
+.tocrow .tu{color:#1b1d22;font-weight:500;text-align:left}
+.toc{display:block}
+.bsheet .bfoot{text-align:center;font:500 9pt var(--sans);margin-top:2mm}
+.card .id{line-height:1;bottom:.6mm}
+.card .id b{color:#1f5fa8;font-size:7.5pt}
+.acard .pt{padding-bottom:4mm}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .bar{display:none}
+  .desk{padding:0;overflow:visible}
+  .sheet{margin:0;box-shadow:none;width:210mm;height:297mm;break-after:page;page-break-after:always}
+  #view-db{display:none!important}
+  body.print-both #abook .toc{display:none}
+  body.print-both #view-q, body.print-both #view-a{display:block!important}
+  /* 一覧の印刷：データベースで表示中の化合物を、A4に3列で流し込む */
+  body.print-list #view-q, body.print-list #view-a{display:none!important}
+  body.print-list #view-db{display:block!important}
+  body.print-list .dbtools, body.print-list .dbitem .meta label{display:none!important}
+  body.print-list .listhead{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;border-bottom:1.6pt solid #1b1d22;padding-bottom:2mm;margin-bottom:3mm;color:#1b1d22}
+  body.print-list .listhead h1{font:700 14pt var(--serif);margin:0;letter-spacing:.1em}
+  body.print-list .listhead .no{font:400 8pt var(--sans);color:#6b7280;text-align:right}
+  body.print-list .grp{max-width:none;display:block}
+  body.print-list .grp h3.unit{display:block}
+  body.print-list .dbgrid{margin-top:1.5mm}
+  body.print-list .grp h2{font:700 11.5pt var(--sans);color:#1b1d22;margin:4mm 0 0;break-after:avoid;page-break-after:avoid}
+  body.print-list .grp h2 small{color:#6b7280;font-size:8pt}
+  body.print-list .grp h3.unit{font:700 10pt var(--sans);color:#1b1d22;border-left-color:#1f5fa8;margin:1.5mm 0 0;break-after:avoid;page-break-after:avoid}
+  body.print-list .dbgrid{grid-template-columns:repeat(3,1fr);gap:2.5mm}
+  body.print-list .dbitem{box-shadow:none;border:.8pt solid #1b1d22;border-radius:0;padding:1.8mm 2.2mm;gap:1mm;break-inside:avoid;page-break-inside:avoid;opacity:1}
+  body.print-list .dbitem .meta{font-size:7pt}
+  body.print-list .dbitem h3{font-size:11pt}
+  body.print-list .dbitem .dfig{height:30mm}
+  body.print-list .dbitem .dfx{font-size:8.5pt}
+  body.print-list .dbitem .tagc{font-size:6.5pt}
+  body.print-list .dbitem p{font-size:7.5pt;line-height:1.45}
+  body.print-list mark{background:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="modes" role="group" aria-label="モード"><button type="button" data-app="rand" aria-pressed="true">ランダム出題</button><button type="button" data-app="book" aria-pressed="false">問題集</button></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-q" aria-selected="true" data-view="q">問題画面</button>
+    <button role="tab" id="tab-a" aria-selected="false" data-view="a">回答解説</button>
+    <button role="tab" id="tab-db" aria-selected="false" data-view="db">データベース</button>
+  </div>
+  <label class="cntsel qonly" for="count">問題数 <select id="count"></select></label>
+  <button type="button" id="shuffle" class="shuffle qonly">ランダムに出題し直す</button>
+  <div class="bookbar bonly" hidden><button type="button" id="totoc">目次へ</button><select id="bjump" aria-label="単元へ移動"></select><select id="bookf" aria-label="表示する分野"></select></div>
+  <button type="button" id="foldbtn" class="foldbtn qonly" aria-expanded="true" aria-controls="scopebar">▲ 出題設定をしまう</button>
+  <button type="button" class="print" id="printbtn">表示中のページを印刷</button>
+  <button type="button" class="print print2" id="printboth">問題と解答をまとめて印刷</button>
+  <button type="button" class="print" id="printlist" hidden>一覧を印刷</button>
+  <div class="scopebar qonly" id="scopebar"></div>
+  <p class="hint qonly">出題範囲で分野・単元・官能基を選ぶと、その化合物だけから出題されます（複数選ぶと、どれかに当てはまる化合物が対象）。難易度を選ぶと、さらにその難易度だけに絞られます（★ 基本：必ず書けるようにする／★★ 標準：入試でよく出る／★★★ 発展：余裕があれば）。「ランダムに出題し直す」を押すたびに、選んだ数（1〜12個）が入れ替わります。問題と解答は常に同じ化合物です。「問題集」に切り替えると、全問題が分野ごとに1から番号順に並び、最初に単元の目次が付きます。ランダム出題の【 】の中の番号は、問題集の番号と同じです。解答の構造式は、教科書と同じように炭素原子と水素原子を C と H で書いています（ベンゼン環だけは六角形で書きます）。長い炭素鎖は (CH2)n とまとめることがあります。O は赤、N は青で表示します。糖は –OH の上下の向きも書いています。倍率は100%で印刷してください。</p>
+</div>
+<script>
+// 出題範囲・難易度・タグ・説明文をしまう／出すボタン（状態は記憶する）
+(() => {
+  const bar = document.querySelector(".bar"), b = document.getElementById("foldbtn"), key = "card-fold";
+  const set = on => { bar.classList.toggle("fold", on); b.setAttribute("aria-expanded", String(!on)); b.textContent = on ? "▼ 出題設定を開く" : "▲ 出題設定をしまう"; };
+  let on = false; try { on = localStorage.getItem(key) === "1"; } catch(e) {}
+  set(on);
+  b.addEventListener("click", () => { on = !on; set(on); try { localStorage.setItem(key, on ? "1" : "0"); } catch(e) {} });
+})();
+</script>
+
+<div class="desk">
+  <section class="view" id="view-q"><div id="qpages"></div><div id="qbook" hidden></div></section>
+  <section class="view" id="view-a" hidden><div id="apages"></div><div id="abook" hidden></div></section>
+  <section class="view" id="view-db" hidden>
+    <div class="dbtools">
+      <div class="line">
+        <input type="search" id="dbq" placeholder="化合物名・式・ポイントから検索（例：ヨードホルム　COOH　付加重合）" aria-label="化合物を検索">
+        <button type="button" class="reset" id="dbreset">条件をクリア</button>
+      </div>
+      <div class="line">
+        <label for="dbf">分野 <select id="dbf"></select></label>
+        <label for="dbu">単元 <select id="dbu"></select></label>
+        <label for="dblv">難易度 <select id="dblv"><option value="">すべて</option><option value="1">★ 基本</option><option value="2">★★ 標準</option><option value="3">★★★ 発展</option></select></label>
+        <label><input type="checkbox" id="dbon"> 出題対象のみ</label>
+        <span class="res" id="dbres"></span>
+      </div>
+      <div class="line" id="dbtags"></div>
+    </div>
+    <div class="listhead" id="listhead"><h1>有機化合物 構造式一覧</h1><span class="no" id="listcond"></span></div>
+    <div id="dblist"></div>
+  </section>
+</div>
+
+<script>
+/* ===================== 化合物データベース ===================== */
+// 1行に1化合物：[ID, 化合物名, 単元キー, 難易度(1〜3), 構造式, 式（示性式など）, 官能基・特徴, ポイント]
+// 単元キーは下の UNITS を参照。構造式の書き方は、下の「構造式の描画」の説明を参照（* は高分子の繰り返し単位のつなぎ目）
+// 式の数字は自動で下付きになる。高分子の繰り返し単位は [ ]n で書く（n は重合度）。構造式でも * のつなぎ目に [ ] と n を描く。
+const UNITS = {
+  ak:["脂肪族","アルカン・シクロアルカン"], ae:["脂肪族","アルケン・アルキン"], al:["脂肪族","アルコール・エーテル"],
+  co:["脂肪族","アルデヒド・ケトン"], ca:["脂肪族","カルボン酸・酸無水物"], es:["脂肪族","エステル・その他"],
+  ah:["芳香族","芳香族炭化水素"], ph:["芳香族","フェノール類"], ac:["芳香族","芳香族カルボン酸・エステル"],
+  an:["芳香族","窒素を含む芳香族"], ar:["芳香族","合成の中間体"],
+  sg:["天然有機化合物","糖"], aa:["天然有機化合物","アミノ酸"], fa:["天然有機化合物","油脂"],
+  mo:["高分子","単量体"], po:["高分子","合成高分子"]
+};
+const CDATA = [
+[1,"メタン","ak",1,"C(-8H)(-4H)(-2H)-H","CH4",["アルカン"],"最も簡単なアルカン。正四面体形で、天然ガスの主成分。"],
+[2,"エタン","ak",1,"CH3-CH3","CH3–CH3",["アルカン"],"C–C 単結合は自由に回転できる。"],
+[3,"プロパン","ak",1,"CH3-CH2-CH3","CH3–CH2–CH3",["アルカン"],"液化石油ガス（LPG）の主成分。"],
+[4,"ブタン","ak",1,"CH3-CH2-CH2-CH3","CH3–CH2–CH2–CH3",["アルカン","異性体"],"2-メチルプロパンと構造異性体の関係。"],
+[5,"2-メチルプロパン","ak",1,"CH3-CH(-2CH3)-CH3","CH3–CH(CH3)–CH3",["アルカン","異性体"],"ブタンの構造異性体。枝分かれがあると沸点が低い。"],
+[6,"ペンタン","ak",1,"CH3-CH2-CH2-CH2-CH3","CH3–(CH2)3–CH3",["アルカン"],"構造異性体は3種類（ペンタン・2-メチルブタン・2,2-ジメチルプロパン）。"],
+[7,"ヘキサン","ak",1,"CH3-CH2-CH2-CH2-CH2-CH3","CH3–(CH2)4–CH3",["アルカン"],"水に溶けない無極性の溶媒。抽出にも使われる。"],
+[8,"シクロヘキサン","ak",1,"!CH2@0,-1.4 CH2@1.25,-.7 CH2@1.25,.7 CH2@0,1.4 H2C@-1.25,.7 H2C@-1.25,-.7|0-1 1-2 2-3 3-4 4-5 5-0","C6H12",["シクロアルカン"],"いす形が最も安定。アルケンと同じ一般式 CnH2n だが臭素水を脱色しない。"],
+[9,"エチレン","ae",1,"C(-7H)(-1H)=C(-9H)-3H","CH2=CH2",["C=C"],"平面形。付加反応・付加重合（ポリエチレン）。植物ホルモンでもある。"],
+[10,"プロピレン","ae",1,"CH2=CH-CH3","CH2=CH–CH3",["C=C"],"HCl を付加すると主に 2-クロロプロパン。付加重合でポリプロピレン。"],
+[11,"1-ブテン","ae",1,"CH2=CH-CH2-CH3","CH2=CH–CH2–CH3",["C=C","異性体"],"二重結合が末端にあるので、シス・トランス異性体はない。"],
+[12,"2-ブテン","ae",1,"C(-7H3C)(-1H)=C(-9CH3)-3H","CH3–CH=CH–CH3",["C=C","異性体"],"シス・トランス異性体がある（図はシス形）。"],
+[13,"1,3-ブタジエン","ae",2,"CH2=CH-CH=CH2","CH2=CH–CH=CH2",["C=C"],"二重結合を2つもつ。付加重合で合成ゴム（ブタジエンゴム）。"],
+[14,"イソプレン","ae",2,"CH2=C(-2CH3)-CH=CH2","CH2=C(CH3)–CH=CH2",["C=C"],"天然ゴムの単量体（2-メチル-1,3-ブタジエン）。"],
+[15,"アセチレン","ae",1,"H-C#C-H","CH≡CH",["C≡C"],"直線形。CaC2 と水で発生。水を付加するとアセトアルデヒド。"],
+[16,"シクロヘキセン","ae",2,"!CH2@0,-1.4 CH@1.25,-.7 CH@1.25,.7 CH2@0,1.4 H2C@-1.25,.7 H2C@-1.25,-.7|0-1 1=2 2-3 3-4 4-5 5-0","C6H10",["C=C","シクロアルカン"],"環の中に二重結合1つ。臭素水を脱色する。"],
+[17,"ベンゼン","ah",1,"Bv","C6H6",["ベンゼン環"],"正六角形の平面分子。付加より置換反応が起こりやすい。"],
+[18,"トルエン","ah",1,"Bh-CH3","C6H5–CH3",["ベンゼン環"],"KMnO4 で酸化すると安息香酸。"],
+[19,"o-キシレン","ah",1,"Bv(-9CH3)-3CH3","C6H4(CH3)2",["ベンゼン環","異性体"],"酸化するとフタル酸。キシレンには o・m・p の3種がある。"],
+[20,"m-キシレン","ah",2,"Bv(-8CH3)-3CH3","C6H4(CH3)2",["ベンゼン環","異性体"],"メチル基が1つおいた位置（メタ位）。酸化するとイソフタル酸。"],
+[21,"p-キシレン","ah",1,"H3C-Bh-CH3","C6H4(CH3)2",["ベンゼン環","異性体"],"酸化するとテレフタル酸（PET の原料）。"],
+[22,"スチレン","ah",1,"Bh-CH=CH2","C6H5–CH=CH2",["ベンゼン環","C=C"],"ビニル基をもつ。付加重合でポリスチレン。"],
+[23,"クメン","ah",2,"Bh-CH(-2CH3)-CH3","C6H5–CH(CH3)2",["ベンゼン環"],"ベンゼンとプロピレンから。クメン法でフェノールとアセトンになる。"],
+[24,"ナフタレン","ah",2,"!.@0,-.3 .@0,.3 .@.52,-.6 .@1.04,-.3 .@1.04,.3 .@.52,.6 .@-.52,.6 .@-1.04,.3 .@-1.04,-.3 .@-.52,-.6|0=1 0-2 2=3 3-4 4=5 5-1 1-6 6=7 7-8 8=9 9-0","C10H8",["ベンゼン環"],"ベンゼン環が2つ縮合。昇華性があり、防虫剤に使われる。"],
+[25,"メタノール","al",1,"CH3-OH","CH3–OH",["ヒドロキシ基"],"ヨードホルム反応は陰性。酸化するとホルムアルデヒド。"],
+[26,"エタノール","al",1,"CH3-CH2-OH","C2H5–OH",["ヒドロキシ基"],"ヨードホルム陽性。濃硫酸で 160〜170 ℃ ならエチレン、130〜140 ℃ ならジエチルエーテル。"],
+[27,"1-プロパノール","al",1,"CH3-CH2-CH2-OH","CH3–CH2–CH2–OH",["ヒドロキシ基"],"第一級アルコール。酸化するとプロピオンアルデヒド → プロピオン酸。"],
+[28,"2-プロパノール","al",1,"CH3-CH(-2OH)-CH3","CH3–CH(OH)–CH3",["ヒドロキシ基"],"第二級アルコール。酸化するとアセトン。ヨードホルム陽性。"],
+[29,"1-ブタノール","al",2,"CH3-CH2-CH2-CH2-OH","CH3–(CH2)3–OH",["ヒドロキシ基"],"C4H10O の異性体（アルコール4種・エーテル3種）の1つ。"],
+[30,"エチレングリコール","al",1,"HO-CH2-CH2-OH","HO–CH2–CH2–OH",["ヒドロキシ基"],"2価アルコール。不凍液。PET の原料。"],
+[31,"グリセリン","al",1,"CH2(-2OH)-CH(-2OH)-CH2-2OH","CH2(OH)–CH(OH)–CH2(OH)",["ヒドロキシ基"],"3価アルコール（1,2,3-プロパントリオール）。油脂の加水分解で得られる。"],
+[32,"フェノール","ph",1,"Bh-OH","C6H5–OH",["ヒドロキシ基","ベンゼン環"],"塩化鉄(Ⅲ)で紫色。弱酸性（炭酸より弱い）。臭素水で白色沈殿。"],
+[33,"クレゾール","ph",2,"Bv(-9CH3)-3OH","C6H4(CH3)OH",["ヒドロキシ基","ベンゼン環","異性体"],"o・m・p の3種がある（図は o-クレゾール）。塩化鉄(Ⅲ)で呈色。"],
+[34,"1-ナフトール","ph",3,"!.@0,-.3 .@0,.3 .@.52,-.6 .@1.04,-.3 .@1.04,.3 .@.52,.6 .@-.52,.6 .@-1.04,.3 .@-1.04,-.3 .@-.52,-.6 OH@.52,-1.45|0=1 0-2 2=3 3-4 4=5 5-1 1-6 6=7 7-8 8=9 9-0 2-10","C10H7–OH",["ヒドロキシ基","ベンゼン環"],"ナフタレン環に –OH。フェノール類なので塩化鉄(Ⅲ)で呈色。"],
+[35,"ジエチルエーテル","al",1,"CH3-CH2-O-CH2-CH3","C2H5–O–C2H5",["エーテル結合"],"Na と反応しない。揮発性・引火性が高く、麻酔作用がある。抽出の溶媒。"],
+[36,"ホルムアルデヒド","co",1,"H-C(=8O)-H","HCHO",["ホルミル基"],"刺激臭の気体。水溶液はホルマリン。銀鏡反応・フェーリング反応陽性。"],
+[37,"アセトアルデヒド","co",1,"CH3-C(=8O)-H","CH3–CHO",["ホルミル基"],"還元性あり。ヨードホルム反応も陽性。エタノールの酸化で得られる。"],
+[38,"ベンズアルデヒド","co",2,"Bh-C(=8O)-H","C6H5–CHO",["ホルミル基","ベンゼン環"],"芳香族アルデヒド。銀鏡反応陽性。酸化すると安息香酸。"],
+[39,"アセトン","co",1,"CH3-C(=8O)-CH3","CH3–CO–CH3",["カルボニル基"],"最も簡単なケトン。還元性なし。ヨードホルム陽性。"],
+[40,"メチルエチルケトン","co",2,"CH3-C(=8O)-CH2-CH3","CH3–CO–C2H5",["カルボニル基"],"2-ブタノン。2-ブタノールの酸化で得られる。ヨードホルム陽性。"],
+[41,"ギ酸","ca",1,"H-C(=8O)-OH","HCOOH",["カルボキシ基","ホルミル基"],"カルボン酸だが –CHO の構造をもち、銀鏡反応陽性。"],
+[42,"酢酸","ca",1,"CH3-C(=8O)-OH","CH3–COOH",["カルボキシ基"],"NaHCO3 で CO2 発生。純粋なものは冬に凍るので氷酢酸ともいう。"],
+[43,"プロピオン酸","ca",2,"CH3-CH2-C(=8O)-OH","C2H5–COOH",["カルボキシ基"],"1-プロパノールを酸化すると得られる。"],
+[44,"アクリル酸","ca",2,"CH2=CH-C(=8O)-OH","CH2=CH–COOH",["カルボキシ基","C=C"],"C=C と –COOH をもつ。吸水性高分子の原料。"],
+[45,"メタクリル酸","ca",3,"CH2=C(-2CH3)-C(=8O)-OH","CH2=C(CH3)–COOH",["カルボキシ基","C=C"],"メタノールとのエステルがメタクリル酸メチル。"],
+[46,"シュウ酸","ca",1,"HO-C(=8O)-C(=8O)-OH","(COOH)2",["カルボキシ基"],"最も簡単な2価カルボン酸。還元剤として KMnO4 の滴定に使う。"],
+[47,"マレイン酸","ca",2,"C(-7HOOC)(-1H)=C(-9COOH)-3H","HOOC–CH=CH–COOH",["カルボキシ基","C=C","異性体"],"シス形。加熱すると分子内で脱水して無水マレイン酸になる。"],
+[48,"フマル酸","ca",2,"C(-7HOOC)(-1H)=C(-9H)-3COOH","HOOC–CH=CH–COOH",["カルボキシ基","C=C","異性体"],"トランス形。分子内で脱水できない。マレイン酸より融点が高い。"],
+[49,"乳酸","ca",1,"CH3-CH(-2OH)-C(=8O)-OH","CH3–CH(OH)–COOH",["カルボキシ基","ヒドロキシ基","不斉炭素"],"不斉炭素をもつヒドロキシ酸。乳酸発酵で得られ、ポリ乳酸の原料。"],
+[50,"クエン酸","ca",3,"HO-C(-8CH2-COOH)(-2CH2-COOH)-COOH","C6H8O7",["カルボキシ基","ヒドロキシ基"],"–COOH を3つもつヒドロキシ酸。柑橘類の酸味の成分。"],
+[51,"無水酢酸","ca",1,"CH3-C(=8O)-O-C(=8O)-CH3","(CH3CO)2O",["酸無水物"],"酢酸2分子から脱水。–OH や –NH2 をアセチル化する。"],
+[52,"酢酸エチル","es",1,"CH3-C(=8O)-O-CH2-CH3","CH3–COO–C2H5",["エステル結合"],"果実のような香り。けん化すると酢酸ナトリウムとエタノール。"],
+[53,"酢酸ビニル","mo",2,"CH3-C(=8O)-O-CH=CH2","CH3–COO–CH=CH2",["エステル結合","C=C"],"付加重合でポリ酢酸ビニル。アセチレンと酢酸から。"],
+[54,"メタクリル酸メチル","mo",2,"CH2=C(-2CH3)-C(=8O)-O-CH3","CH2=C(CH3)–COO–CH3",["エステル結合","C=C"],"付加重合でアクリル樹脂（有機ガラス）。"],
+[55,"安息香酸","ac",1,"Bh-C(=8O)-OH","C6H5–COOH",["カルボキシ基","ベンゼン環"],"トルエンの酸化で得られる。NaHCO3 水溶液に溶ける。"],
+[56,"フタル酸","ac",1,"Bv(-9C(=8O)-OH)-3C(=2O)-OH","C6H4(COOH)2",["カルボキシ基","ベンゼン環"],"オルト位に –COOH が2つ。加熱すると無水フタル酸。"],
+[57,"テレフタル酸","ac",1,"HO-C(=8O)-Bh-C(=8O)-OH","C6H4(COOH)2",["カルボキシ基","ベンゼン環"],"パラ位に –COOH が2つ。エチレングリコールと縮合重合して PET。"],
+[58,"無水フタル酸","ac",2,"!.@0,-.6 .@.52,-.3 .@.52,.3 .@0,.6 .@-.52,.3 .@-.52,-.3 C@1.45,-.95 O@2.3,0 C@1.45,.95 O@1.45,-1.9 O@1.45,1.9|0-1 1=2 2-3 3=4 4-5 5=0 1-6 6-7 7-8 8-2 6=9 8=10","C6H4(CO)2O",["酸無水物","ベンゼン環"],"フタル酸の分子内脱水で生じる。"],
+[59,"サリチル酸","ac",1,"Bv(-9C(=8O)-OH)-3OH","C6H4(OH)COOH",["カルボキシ基","ヒドロキシ基","ベンゼン環"],"塩化鉄(Ⅲ)で呈色し、NaHCO3 とも反応する。ナトリウムフェノキシドと CO2 から合成。"],
+[60,"サリチル酸メチル","ac",1,"Bv(-9C(=8O)-O-CH3)-3OH","C6H4(OH)COOCH3",["エステル結合","ヒドロキシ基","ベンゼン環"],"湿布薬。塩化鉄(Ⅲ)で呈色するが、NaHCO3 とは反応しない。"],
+[61,"アセチルサリチル酸","ac",1,"Bv(-9C(=8O)-OH)-3O-C(=2O)-CH3","C6H4(OCOCH3)COOH",["エステル結合","カルボキシ基","ベンゼン環"],"解熱鎮痛剤（アスピリン）。塩化鉄(Ⅲ)で呈色しない。"],
+[62,"ニトロベンゼン","an",1,"Bh-NO2","C6H5–NO2",["ニトロ基","ベンゼン環"],"淡黄色の油状液体で水より重い。Sn と HCl で還元するとアニリン。"],
+[63,"アニリン","an",1,"Bh-NH2","C6H5–NH2",["アミノ基","ベンゼン環"],"弱塩基性。さらし粉水溶液で赤紫色。塩酸に溶ける。"],
+[64,"アニリン塩酸塩","an",2,"Bh-NH3^+ Cl^−","C6H5–NH3Cl",["アミノ基","ベンゼン環"],"アニリンと塩酸の塩。水に溶ける。NaOH を加えるとアニリンが遊離。"],
+[65,"アセトアニリド","an",1,"Bh-NH-C(=8O)-CH3","C6H5–NH–CO–CH3",["アミド結合","ベンゼン環"],"アニリンを無水酢酸でアセチル化して得る。かつて解熱剤に使われた。"],
+[66,"塩化ベンゼンジアゾニウム","an",2,"Bh-N^+#N Cl^−","C6H5–N2Cl",["ジアゾ基","ベンゼン環"],"アニリンを氷冷下でジアゾ化して得る。温めるとフェノールと N2。"],
+[67,"ベンゼンスルホン酸","ar",2,"Bh-SO3H","C6H5–SO3H",["スルホ基","ベンゼン環"],"ベンゼンを濃硫酸でスルホン化。強酸。NaOH 融解でフェノールへ。"],
+[68,"クロロベンゼン","ar",2,"Bh-Cl","C6H5–Cl",["ベンゼン環"],"ベンゼンを Fe 触媒で塩素化（置換反応）。"],
+[69,"ナトリウムフェノキシド","ar",1,"Bh-ONa","C6H5–ONa",["ベンゼン環"],"フェノールと NaOH の塩。CO2 を通じるとフェノールが遊離。高温高圧で CO2 と反応させるとサリチル酸ナトリウム。"],
+[70,"クメンヒドロペルオキシド","ar",3,"Bh-C(-8CH3)(-2CH3)-O-OH","C6H5–C(CH3)2–O–OH",["ベンゼン環"],"クメン法の中間体。希硫酸で分解するとフェノールとアセトン。"],
+[71,"尿素","es",2,"H2N-C(=8O)-NH2","CO(NH2)2",["アミド結合"],"ウェーラーが無機物から初めて合成した有機化合物。尿素樹脂の原料。"],
+[72,"グルコース","sg",1,"%pddud","C6H12O6",["ヒドロキシ基","ホルミル基"],"図は六員環構造の α 形（β 形は1位の –OH が上向き）。水溶液中で鎖状構造（–CHO）と平衡し還元性を示す。"],
+[73,"フルクトース","sg",1,"%fuud","C6H12O6",["ヒドロキシ基"],"図は五員環構造の β 形。ケトースだが還元性を示す。果糖。"],
+[74,"ガラクトース","sg",2,"%pdduu","C6H12O6",["ヒドロキシ基"],"グルコースの立体異性体（4位の –OH の向きが違う）。図は α 形。ラクトースの構成成分。"],
+[75,"スクロース","sg",1,"%pDdud/fUudM","C12H22O11",["ヒドロキシ基"],"グルコース＋フルクトース。還元性を示す部分どうしで結合しているので還元性なし。"],
+[76,"マルトース","sg",1,"%pDdud/pdduD","C12H22O11",["ヒドロキシ基"],"グルコース2分子（α-1,4結合）。還元性あり。デンプンの分解で得られる。"],
+[77,"ラクトース","sg",2,"%pUduu/puduDF","C12H22O11",["ヒドロキシ基"],"ガラクトース＋グルコース（β-1,4結合）。還元性あり。乳糖。"],
+[78,"デンプン","sg",1,"%pDduD]","[C6H10O5]n",["ヒドロキシ基"],"α-グルコースの重合体。らせん構造でヨウ素デンプン反応（青紫）。図は繰り返し単位。"],
+[79,"セルロース","sg",1,"%pUduD]","[C6H10O5]n",["ヒドロキシ基"],"β-グルコースの重合体。直線状で、ヨウ素デンプン反応を示さない。図は繰り返し単位。"],
+[80,"グリシン","aa",1,"H2N-CH2-C(=8O)-OH","H2N–CH2–COOH",["アミノ基","カルボキシ基"],"最も簡単なアミノ酸。不斉炭素をもたない唯一の α-アミノ酸。"],
+[81,"アラニン","aa",1,"CH3-CH(-2NH2)-C(=8O)-OH","CH3–CH(NH2)–COOH",["アミノ基","カルボキシ基","不斉炭素"],"不斉炭素をもつ中性アミノ酸。"],
+[82,"グルタミン酸","aa",1,"HO-C(=8O)-CH2-CH2-CH(-2NH2)-C(=8O)-OH","HOOC–(CH2)2–CH(NH2)–COOH",["アミノ基","カルボキシ基","不斉炭素"],"酸性アミノ酸（–COOH が2つ、等電点 約3.2）。うま味成分。"],
+[83,"リシン","aa",1,"H2N-CH2-CH2-CH2-CH2-CH(-2NH2)-C(=8O)-OH","H2N–(CH2)4–CH(NH2)–COOH",["アミノ基","カルボキシ基","不斉炭素"],"塩基性アミノ酸（–NH2 が2つ、等電点 約9.7）。"],
+[84,"システイン","aa",2,"HS-CH2-CH(-2NH2)-C(=8O)-OH","HS–CH2–CH(NH2)–COOH",["アミノ基","カルボキシ基","不斉炭素"],"硫黄を含む。2分子が –S–S– 結合（ジスルフィド結合）をつくる。"],
+[85,"アスパラギン酸","aa",2,"HO-C(=8O)-CH2-CH(-2NH2)-C(=8O)-OH","HOOC–CH2–CH(NH2)–COOH",["アミノ基","カルボキシ基","不斉炭素"],"酸性アミノ酸（–COOH が2つ）。"],
+[86,"フェニルアラニン","aa",2,"Bh-CH2-CH(-2NH2)-C(=8O)-OH","C6H5–CH2–CH(NH2)–COOH",["アミノ基","カルボキシ基","ベンゼン環","不斉炭素"],"ベンゼン環をもつのでキサントプロテイン反応陽性。"],
+[87,"チロシン","aa",2,"HO-Bh-CH2-CH(-2NH2)-C(=8O)-OH","HO–C6H4–CH2–CH(NH2)–COOH",["アミノ基","カルボキシ基","ヒドロキシ基","ベンゼン環","不斉炭素"],"フェノール性 –OH とベンゼン環をもつ。キサントプロテイン反応陽性。"],
+[88,"塩化ビニル","mo",1,"CH2=CH-Cl","CH2=CHCl",["C=C"],"付加重合でポリ塩化ビニル。"],
+[89,"アクリロニトリル","mo",2,"CH2=CH-C#N","CH2=CH–CN",["C=C"],"付加重合でポリアクリロニトリル（アクリル繊維）。"],
+[90,"ビニルアルコール","mo",2,"CH2=CH-OH","CH2=CH–OH",["C=C","ヒドロキシ基"],"不安定ですぐアセトアルデヒドに変わる。ポリビニルアルコールはポリ酢酸ビニルのけん化でつくる。"],
+[91,"アジピン酸","mo",1,"HO-C(=8O)-CH2-CH2-CH2-CH2-C(=8O)-OH","HOOC–(CH2)4–COOH",["カルボキシ基"],"ヘキサメチレンジアミンと縮合重合してナイロン66。"],
+[92,"ヘキサメチレンジアミン","mo",1,"H2N-CH2-CH2-CH2-CH2-CH2-CH2-NH2","H2N–(CH2)6–NH2",["アミノ基"],"アジピン酸と縮合重合してナイロン66。"],
+[93,"ε-カプロラクタム","mo",2,"!H2C@0,0 CH2@.9,-.85 CH2@2.25,-.85 C@3.6,-.85 O@4.6,-.85 CH2@.9,.85 CH2@2.25,.85 NH@3.6,.85|0-1 1-2 2-3 3=4 3-7 0-5 5-6 6-7","C6H11NO",["アミド結合"],"環状アミド。開環重合でナイロン6。"],
+[94,"ポリエチレン","po",1,"*-CH2-CH2-*","[CH2–CH2]n",["付加重合"],"エチレンの付加重合。熱可塑性樹脂。図は繰り返し単位。"],
+[95,"ポリプロピレン","po",1,"*-CH2-CH(-2CH3)-*","[CH2–CH(CH3)]n",["付加重合"],"プロピレンの付加重合。ペットボトルのキャップ。"],
+[96,"ポリスチレン","po",1,"*-CH2-CH(-2Bv)-*","[CH2–CH(C6H5)]n",["付加重合","ベンゼン環"],"スチレンの付加重合。発泡スチロール。"],
+[97,"ポリ塩化ビニル","po",1,"*-CH2-CH(-2Cl)-*","[CH2–CHCl]n",["付加重合"],"塩化ビニルの付加重合。水道管など。"],
+[98,"ポリ酢酸ビニル","po",2,"*-CH2-CH(-2O-C(=2O)-CH3)-*","[CH2–CH(OCOCH3)]n",["付加重合","エステル結合"],"酢酸ビニルの付加重合。けん化するとポリビニルアルコール。木工用接着剤。"],
+[99,"ポリメタクリル酸メチル","po",2,"*-CH2-C(-8CH3)(-2C(=2O)-O-CH3)-*","[CH2–C(CH3)(COOCH3)]n",["付加重合","エステル結合"],"アクリル樹脂（有機ガラス）。透明度が高い。"],
+[100,"ポリビニルアルコール","po",2,"*-CH2-CH(-2OH)-*","[CH2–CH(OH)]n",["ヒドロキシ基"],"ポリ酢酸ビニルのけん化で得る。水溶性。ビニロンの原料。"],
+[101,"ポリアクリロニトリル","po",2,"*-CH2-CH(-2C#2N)-*","[CH2–CH(CN)]n",["付加重合"],"アクリロニトリルの付加重合。アクリル繊維。"],
+[102,"ポリエチレンテレフタラート","po",1,"*-O-CH2-CH2-O-C(=8O)-Bh-C(=8O)-*","[O–(CH2)2–O–CO–C6H4–CO]n",["縮合重合","エステル結合"],"テレフタル酸とエチレングリコールの縮合重合。PET。"],
+[103,"ナイロン6","po",2,"*-NH-CH2-CH2-CH2-CH2-CH2-C(=8O)-*","[NH–(CH2)5–CO]n",["アミド結合"],"ε-カプロラクタムの開環重合。"],
+[104,"ナイロン66","po",1,"*-NH-Q6-NH-C(=8O)-Q4-C(=8O)-*","[NH–(CH2)6–NH–CO–(CH2)4–CO]n",["縮合重合","アミド結合"],"アジピン酸とヘキサメチレンジアミンの縮合重合。"],
+[105,"ポリウレタン","po",3,"*-O-CH2-CH2-O-C(=8O)-NH-Q6-NH-C(=8O)-*","[O–R–O–CO–NH–R'–NH–CO]n",["ウレタン結合"],"ウレタン結合 –O–CO–NH– をもつ。図は一例。弾性繊維・スポンジ。"],
+[106,"フェノール樹脂","po",3,"Bv(-8OH)(-9CH2-*)(-7H2C-4*)-2CH2-*","（立体網目状）",["熱硬化性","ヒドロキシ基"],"フェノールとホルムアルデヒドの付加縮合。熱硬化性樹脂。図は部分構造。"],
+[107,"メラミン樹脂","po",3,"!C@0,-1.2 N@1.04,-.6 C@1.04,.6 N@0,1.2 C@-1.04,.6 N@-1.04,-.6 NH2@0,-2.15 NH@2,1.15 CH2@3.35,1.15 *@4.7,1.15 HN@-2,1.15 H2C@-3.35,1.15 *@-4.7,1.15|0=1 1-2 2=3 3-4 4=5 5-0 0-6 2-7 7-8 8-9 4-10 10-11 11-12","（立体網目状）",["熱硬化性"],"メラミンとホルムアルデヒドの付加縮合。熱硬化性樹脂。図は部分構造。"],
+[108,"ビニロン","po",3,"!*@-.8,0 CH2@0,0 CH@1.35,0 OH@1.35,.95 CH2@2.7,0 CH@4.05,0 O@4.05,.95 CH2@5.4,0 CH@6.75,0 O@6.75,.95 CH2@5.4,.95 *@7.9,0|0-1 1-2 2-3 2-4 4-5 5-6 5-7 7-8 8-9 6-10 10-9 8-11","（PVA をアセタール化）",["ヒドロキシ基"],"ポリビニルアルコールをホルムアルデヒドでアセタール化。日本で開発された合成繊維。図は部分構造。"],
+/* ----- 改定で追加（No.109〜132） ----- */
+[109,"2-ブタノール","al",1,"CH3-CH2-CH(-2OH)-CH3","CH3–CH2–CH(OH)–CH3",["ヒドロキシ基","不斉炭素"],"第二級アルコール。不斉炭素原子をもち、ヨードホルム陽性。酸化するとブタノン、脱水すると 2-ブテンが主に生じる。"],
+[110,"2-メチル-2-プロパノール","al",1,"CH3-C(-8CH3)(-2OH)-CH3","(CH3)3C–OH",["ヒドロキシ基"],"第三級アルコール。酸化されにくい。C4H10O のアルコール4種の1つ。"],
+[111,"ベンジルアルコール","al",1,"Bh-CH2-OH","C6H5–CH2–OH",["ヒドロキシ基","ベンゼン環"],"–OH が環に直接ついていないので、塩化鉄(Ⅲ)で呈色しない。酸化するとベンズアルデヒドを経て安息香酸。"],
+[112,"ケイ皮酸","ac",2,"C(-7Bv)(-1H)=C(-9H)-3COOH","C6H5–CH=CH–COOH",["カルボキシ基","C=C","ベンゼン環","異性体"],"図はトランス形。臭素水を脱色し、NaHCO3 と反応して CO2 を発生する。"],
+[113,"エチルベンゼン","ah",1,"Bh-CH2-CH3","C6H5–C2H5",["ベンゼン環"],"KMnO4 で酸化すると安息香酸になる。脱水素するとスチレン。キシレンの構造異性体。"],
+[114,"無水マレイン酸","ca",2,"!HC@0,-.6 HC@0,.6 C@1.2,-.95 O@2.05,0 C@1.2,.95 O@1.2,-1.9 O@1.2,1.9|0=1 0-2 2-3 3-4 4-1 2=5 4=6","C4H2O3",["酸無水物","C=C"],"マレイン酸を加熱すると、分子内で脱水して生じる五員環の酸無水物。フマル酸からは生じにくい。"],
+[115,"リンゴ酸","ca",3,"HO-C(=8O)-CH(-2OH)-CH2-C(=8O)-OH","HOOC–CH(OH)–CH2–COOH",["カルボキシ基","ヒドロキシ基","不斉炭素"],"2価のヒドロキシ酸。脱水するとマレイン酸・フマル酸になる。"],
+[116,"p-ヒドロキシアゾベンゼン","an",1,"Bh-N=N-Bh-OH","C6H5–N=N–C6H4–OH",["アゾ基","ヒドロキシ基","ベンゼン環"],"塩化ベンゼンジアゾニウムとナトリウムフェノキシドのカップリングで生じる、橙赤色の化合物。"],
+[117,"ピクリン酸","ph",2,"Bv(-8OH)(-9NO2)(-7O2N)-2NO2","C6H2(NO2)3OH",["ニトロ基","ヒドロキシ基","ベンゼン環"],"2,4,6-トリニトロフェノール。フェノールのニトロ化で生じる黄色結晶。強い酸性を示し、爆発性がある。"],
+[118,"2,4,6-トリブロモフェノール","ph",1,"Bv(-8OH)(-9Br)(-7Br)-2Br","C6H2Br3OH",["ヒドロキシ基","ベンゼン環"],"フェノールに臭素水を加えると生じる白色沈殿。フェノールの検出に用いる。"],
+[119,"パルミチン酸","fa",1,"CH3-Q14-C(=8O)-OH","C15H31–COOH",["カルボキシ基"],"炭素数16の飽和脂肪酸。常温で固体。"],
+[120,"ステアリン酸","fa",1,"CH3-Q16-C(=8O)-OH","C17H35–COOH",["カルボキシ基"],"炭素数18の飽和脂肪酸。ナトリウム塩はセッケンの成分。"],
+[121,"オレイン酸","fa",1,"C(-8H)(-1R7-4H3C)=C(-8H)-3Q7-COOH","C17H33–COOH",["カルボキシ基","C=C"],"炭素数18、C=C が1個（シス形）の不飽和脂肪酸。常温で液体。水素を付加するとステアリン酸。"],
+[122,"リノール酸","fa",2,"C(-8H)(-1R4-4H3C)=C(-8H)-3CH2-9C(-8H)=C(-8H)-3Q7-COOH","C17H31–COOH",["カルボキシ基","C=C"],"炭素数18、C=C が2個（シス形）の不飽和脂肪酸。空気中で酸化されて固まりやすい乾性油に多い。"],
+[123,"油脂（トリグリセリド）","fa",1,"CH2(-O-C(=8O)-Ra)--2CH(-O-C(=8O)-Rb)--2CH2-O-C(=8O)-Rc","C3H5(OCOR)3",["エステル結合"],"グリセリンと高級脂肪酸3分子のエステル。1 mol のけん化に NaOH 3 mol が必要。図は炭化水素基を省略した骨格。"],
+[124,"セロビオース","sg",2,"%pUdud/puduDF","C12H22O11",["ヒドロキシ基"],"β-グルコース2分子が 1,4 結合した二糖で、還元性を示す。セルロースの加水分解で得られる。図の右側は上下を裏返した形。"],
+[125,"セリン","aa",2,"HO-CH2-CH(-2NH2)-C(=8O)-OH","HO–CH2–CH(NH2)–COOH",["アミノ基","カルボキシ基","ヒドロキシ基","不斉炭素"],"側鎖に –OH をもつ中性アミノ酸。"],
+[126,"メチオニン","aa",2,"CH3-S-CH2-CH2-CH(-2NH2)-C(=8O)-OH","CH3–S–(CH2)2–CH(NH2)–COOH",["アミノ基","カルボキシ基","不斉炭素"],"硫黄を含む必須アミノ酸。システインと違って –SH をもたず、–S–S– 結合をつくらない。"],
+[127,"ポリイソプレン（天然ゴム）","po",1,"*-CH2-9C(-8H3C)=C(-8H)-3CH2-*","[CH2–C(CH3)=CH–CH2]n",["付加重合","C=C"],"天然ゴムはシス形。硫黄を加えて加熱する（加硫）と、架橋構造ができて弾性が増す。"],
+[128,"スチレン-ブタジエンゴム","po",2,"*-CH2-CH=CH-CH2-CH2-CH(-2Bv)-*","（スチレンと 1,3-ブタジエンの共重合体）",["付加重合","C=C","ベンゼン環"],"SBR。共重合でつくる合成ゴム。摩耗に強く、タイヤに使われる。図は部分構造。"],
+[129,"アラミド繊維","po",2,"*-NH-Bh-NH-C(=8O)-Bh-C(=8O)-*","[NH–C6H4–NH–CO–C6H4–CO]n",["縮合重合","アミド結合","ベンゼン環"],"ポリ-p-フェニレンテレフタルアミド。テレフタル酸ジクロリドと p-フェニレンジアミンから。強度が高く、防弾チョッキなどに使われる。"],
+[130,"ポリ乳酸","po",2,"*-O-CH(-2CH3)-C(=8O)-*","[O–CH(CH3)–CO]n",["エステル結合"],"ラクチド（乳酸2分子の環状エステル）の開環重合でつくる。生分解性高分子。"],
+[131,"尿素樹脂","po",3,"*-CH2-N(-2CH2-2*)-C(=8O)-NH-CH2-*","（立体網目状）",["熱硬化性"],"尿素とホルムアルデヒドの付加縮合。無色透明で着色しやすい熱硬化性樹脂。図は部分構造。"],
+[132,"陽イオン交換樹脂","po",2,"*-CH2-CH(-2Bv-2SO3H)-*","（スルホ基をもつポリスチレン樹脂）",["スルホ基","ベンゼン環"],"スチレンと p-ジビニルベンゼンの共重合体にスルホ基を導入したもの。H+ と水溶液中の陽イオンを交換する。使用後は強酸で再生できる。図は部分構造。"],
+];
+
+
+/* ===================== 準備 ===================== */
+const LV = {1:["★","基本","必ず書けるようにする"],2:["★★","標準","入試でよく出る"],3:["★★★","発展","余裕があれば"]};
+const DB = CDATA.map(([id, name, u, level, mol, fx, tags, pt]) => ({id, name, field: UNITS[u][0], unit: UNITS[u][1], level, mol, fx, tags, pt}));
+const FIELDS = [...new Set(Object.values(UNITS).map(v => v[0]))];
+const UNIT_ORDER = Object.values(UNITS).map(v => v[1]);
+const unitsOf = f => UNIT_ORDER.filter(u => DB.some(d => d.field === f && d.unit === u));
+const ALLTAGS = [...new Set(DB.flatMap(d => d.tags))];
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fxHTML = t => esc(t).replace(/\]n/g, "]<sub>n</sub>").replace(/\)n\b/g, ")<sub>n</sub>").replace(/([A-Za-z\)])(\d+)/g, "$1<sub>$2</sub>");
+const lvBadge = d => `<span class="lvb lv${d.level}" title="${LV[d.level][2]}">${LV[d.level][0]}</span>`;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ===================== 構造式の描画 ===================== */
+// 高校の教科書と同じ書き方：炭素も水素も文字で書き、結合を線でつなぐ（ベンゼン環だけは六角形で書く）。
+// 【鎖】 CH3-CH(-2OH)-C(=8O)-OH のように書く。- = # は単・二重・三重結合。( ) は枝分かれ。
+//   結合の後の数字は向きで、テンキーの並びと同じ（8 上、2 下、4 左、6 右、7・9・1・3 は斜め。省略すると右）。
+//   Bh・Bv はベンゼン環（Bh は左右に、Bv は上下に頂点がある）。Q7・R7 は (CH2)7。* は高分子のつなぎ目。-- は長い結合。
+// 【環】 ! で始め、原子@x,y を並べ、| の後に結合を「番号-番号」で書く。. は六角形の頂点の炭素。
+// 【糖】 % で始める。p は六員環、f は五員環。続く文字は –OH の向き（u 上、d 下、大文字は糖どうしの結合）。
+//   F は環を上下に、M は左右に裏返して書く。
+const MOLK = 1.35, UNIT = 26, RB = 15.6, INK = "#222222"; // MOLK：構造式の縮尺（全化合物で共通）
+const ECOL = {O: "#d0321f", N: "#1f6fc0", Cl: "#0f7d63", Br: "#8a4b12"};
+const GW = {C: 8.67, H: 8.67, O: 9.33, N: 8.67, S: 8, R: 8.67, Cl: 11.33, Br: 12, Na: 15.34, "(": 4, ")": 4};
+function mkLabel(t){
+  if (t === "*" || t === "." || t === "Bh" || t === "Bv") return {t, l: 0, r: 0, h: 0, runs: []};
+  let runs = [], m;
+  if ((m = t.match(/^([QR])(\d+)$/))) runs = [["("], ["C"], ["H"], ["2", "sub"], [")"], [m[2], "sub"]];
+  else if ((m = t.match(/^R([abc])$/))) runs = [["R"], [String("abc".indexOf(m[1]) + 1), "sup"]];
+  else runs = (t.match(/Cl|Br|Na|[A-Z]|\d+|\^./g) || []).map(s => /\d/.test(s) ? [s, "sub"] : s[0] === "^" ? [s[1], "sup"] : [s]);
+  let w = 0; const xs = runs.map(([s, k]) => { const x = w; w += k ? s.length * 4.6 : GW[s]; return x; });
+  // 結合がつく原子：H や O2N で始まる書き方（HO、H2N、H3C、HOOC、O2N）は最後の原子、それ以外は最初の原子
+  const heavy = runs.map((r, i) => /^(Cl|Br|Na|[CONSR])$/.test(r[0]) ? i : -1).filter(i => i >= 0);
+  const i = !heavy.length ? 0 : /^(H.|O2N|R\d)/.test(t) ? heavy[heavy.length - 1] : heavy[0];
+  const a = xs[i] + (GW[runs[i][0]] || 0) / 2;
+  if (/^R\d/.test(t)) return {t, l: w - 8, r: 8, h: 6.5, runs, xs, w};
+  return {t, l: a, r: w - a, h: 6, runs, xs, w};
+}
+// 原子の中心から向き (ux, uy) に進んで、文字の枠を出るまでの距離
+function exitLen(n, ux, uy){
+  if (n.t === "Bh" || n.t === "Bv") return RB;
+  if (!n.runs.length) return 0;
+  const p = 1.8, tx = ux > 1e-6 ? (n.r + p) / ux : ux < -1e-6 ? (n.l + p) / -ux : 1e9, sb = uy > 0 && ux > .2 && n.runs.length > 1 && n.runs[n.runs.length - 1][1] === "sub" ? 2.5 : 0, ty = Math.abs(uy) > 1e-6 ? (n.h + sb + p) / Math.abs(uy) : 1e9;
+  return Math.min(tx, ty);
+}
+function parseChain(s){
+  const N = [], B = []; let i = 0;
+  const atom = () => { const m = /^(\*|(?:[QR]\d+|R[abc]|B[hv]|(?:[A-Z][a-z]?\d*|\^[+−*])+))(?:_(\d))?/.exec(s.slice(i)); if (!m) throw new Error("構造式の書き方: " + s); i += m[0].length; N.push(Object.assign(mkLabel(m[1]), {g: +m[2] || 0})); return N.length - 1; };
+  const DEG = {6: 0, 9: 45, 8: 90, 7: 135, 4: 180, 1: 225, 2: 270, 3: 315};
+  function chain(prev){
+    while (i < s.length && s[i] !== ")"){
+      if (s[i] === "("){ i++; chain(prev); i++; continue; }
+      const m = /^(--|[-=# ])([1-9])?/.exec(s.slice(i)); i += m[0].length;
+      const d = +(m[2] || 6), k = atom(), a = N[prev], b = N[k];
+      let g = DEG[d];
+      const ring = [a.t, b.t].find(t => /^B[hv]$/.test(t));
+      if (g % 90 && ring){ const q = ring === "Bv" ? 30 : 60; g = {9: q, 7: 180 - q, 1: 180 + q, 3: 360 - q}[d]; }
+      const ux = Math.cos(g * Math.PI / 180), uy = -Math.sin(g * Math.PI / 180);
+      const L = m[1] === " " ? 1 : exitLen(a, ux, uy) + (m[1] === "--" ? 36 : 12) + exitLen(b, -ux, -uy);
+      b.x = a.x + (m[1] === " " ? a.r + 3 + b.l : ux * L); b.y = a.y + uy * L;
+      if (m[1] !== " ") B.push({a: prev, b: k, o: {"-": 1, "--": 1, "=": 2, "#": 3}[m[1]]});
+      prev = k;
+    }
+  }
+  const f = atom(); N[f].x = N[f].y = 0; chain(f);
+  return {N, B};
+}
+function parseRing(s){
+  const [p, q] = s.slice(1).split("|");
+  const N = p.trim().split(/\s+/).map(t => { const [l, c] = t.split("@"), [n, g] = l.split("_"), [x, y] = c.split(",").map(Number); return Object.assign(mkLabel(n), {x: x * UNIT, y: y * UNIT, g: +g || 0}); });
+  const B = q.trim().split(/\s+/).map(t => { const m = /^(\d+)([-=])(\d+)$/.exec(t); return {a: +m[1], b: +m[3], o: m[2] === "=" ? 2 : 1}; });
+  return {N, B};
+}
+function parseSugar(s){
+  const N = [], B = [], V = .95, link = [], SX = s.includes("/") ? .84 : 1; // 二糖は横幅を少し詰める
+  const add = (l, x, y) => N.push(Object.assign(mkLabel(l), {x: x * UNIT * SX, y: y * UNIT})) - 1;
+  const bond = (a, b, w) => B.push({a, b, o: 1, w});
+  let ox = 0;
+  s.slice(1).split("/").forEach((u, k) => {
+    const six = u[0] === "p", ups = u.slice(1).replace(/[FM\]]/g, ""), F = /F/.test(u), M = /M/.test(u);
+    // 環の炭素（六員環は C1〜C5、五員環は C2〜C5）と O の位置
+    const P = six ? [[2.1, 0], [1.05, 1.35], [-1.05, 1.35], [-2.1, 0], [-1.05, -1.35]] : [[1.7, 0], [.95, 1.2], [-.95, 1.2], [-1.7, 0]];
+    const hw = six ? 2.1 : 1.7; if (k) ox += hw + 2.4;
+    const X = x => ox + (M ? -x : x), Y = y => F ? -y : y;
+    const O = add("O", X(six ? 1.05 : 0), Y(six ? -1.35 : -1.25)), C = P.map(([x, y]) => add("C", X(x), Y(y)));
+    C.forEach((c, i) => { if (i) bond(C[i - 1], c, F ? (i === C.length - 1 ? 2 : 1) : (six && i === 4 ? 1 : 2)); });
+    bond(C[C.length - 1], O, F ? 2 : 1); bond(O, C[0], F ? 2 : 1);
+    P.forEach(([px, py], i) => {
+      const last = i === C.length - 1, ch = ups[i] || "u";
+      const up = (/u/i.test(ch) ? -1 : 1) * (F ? -1 : 1) * (M ? -1 : 1), x = X(px), y = Y(py), rx = x - ox;
+      const put = (l, dir) => {
+        const inner = y * dir < 0 && Math.abs(y) > .1, left = Math.abs(rx) > 1.5 ? rx < 0 : inner && rx > 0;
+        const t = l === "OH" ? (left ? "HO" : "OH") : l === "CH2OH" ? (left ? "HOCH2" : "CH2OH") : l;
+        bond(C[i], add(t, x, y + dir * V));
+      };
+      if (/[UD]/.test(ch)){ link.push({c: C[i], x, dir: up}); put(!six && i === 0 ? "CH2OH" : "H", -up); }
+      else { put(last ? "CH2OH" : "OH", up); put(!six && i === 0 ? "CH2OH" : "H", -up); }
+    });
+    ox += hw;
+  });
+  const n = s.includes("]");
+  if (link.length === 2 && !n){
+    const [a, b] = link, o = add("O", (a.x + b.x) / 2, a.dir * V); bond(a.c, o); bond(o, b.c);
+  } else if (n){
+    const [a, b] = link, o = add("O", b.x - 1.1, b.dir * V); bond(b.c, o); bond(o, add("*", b.x - 2.2, b.dir * V)); bond(a.c, add("*", a.x + 1.2, a.dir * V));
+  }
+  return {N, B};
+}
+const parseMol = s => s[0] === "!" ? parseRing(s) : s[0] === "%" ? parseSugar(s) : parseChain(s);
+// caps：色付きの部分の説明（構造式の中で _1、_2 をつけた原子を枠で囲み、近くに書く）。k：縮尺
+function molSVG(s, rep, name, caps, k){
+  const {N, B} = parseMol(s), f = v => +v.toFixed(2);
+  let g = "", x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const grow = (x, y) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+  const line = (ax, ay, bx, by, w) => { g += `<line x1="${f(ax)}" y1="${f(ay)}" x2="${f(bx)}" y2="${f(by)}" stroke="${INK}" stroke-width="${w || 1.2}" stroke-linecap="round"/>`; };
+  N.forEach(n => { if (n.t === "*") return; const b = /^B[hv]$/.test(n.t) ? RB : 0; grow(n.x - (b || n.l), n.y - (b || n.h)); grow(n.x + (b || n.r), n.y + (b || n.h)); });
+  // 高分子：繰り返し単位を [ ] で囲み、つなぎ目の結合を外まで伸ばす
+  const st = N.filter(n => n.t === "*").sort((a, b) => a.x - b.x);
+  let br = "";
+  if (rep && st.length === 2){
+    const L = x0 - 6, R = x1 + 6, k = 4, t = Math.min(y0, st[0].y - 9, st[1].y - 9) - 4, b = Math.max(y1, st[0].y + 9, st[1].y + 9) + 4;
+    st[0].x = L - 8; st[1].x = R + 8;
+    br = `<path d="M${f(L + k)},${f(t)}H${f(L)}V${f(b)}H${f(L + k)}M${f(R - k)},${f(t)}H${f(R)}V${f(b)}H${f(R - k)}" fill="none" stroke="${INK}" stroke-width="1.2"/>`
+      + `<text x="${f(R + 2.5)}" y="${f(b + 3)}" style="font:italic 11px 'Times New Roman',serif;fill:${INK}">n</text>`;
+    grow(L, t); grow(R + 10, b + 4);
+  }
+  st.forEach(n => grow(n.x, n.y));
+  const lines = [], rects = (caps || []).map((c, i) => {
+    const G = N.filter(n => n.g === i + 1), e = 2.6, sb = n => n.runs.some(r => r[1] === "sub") ? 2.5 : 0;
+    const r = [Math.min(...G.map(n => n.x - n.l)) - e, Math.min(...G.map(n => n.y - n.h)) - e, Math.max(...G.map(n => n.x + n.r)) + e, Math.max(...G.map(n => n.y + n.h + sb(n))) + e];
+    g += `<rect x="${f(r[0])}" y="${f(r[1])}" width="${f(r[2] - r[0])}" height="${f(r[3] - r[1])}" rx="3" fill="#e6eef9" stroke="#1f5fa8" stroke-width=".9"/>`; grow(r[0], r[1]); grow(r[2], r[3]); return r;
+  });
+  B.forEach(({a, b, o, w}) => {
+    const p = N[a], q = N[b], D = Math.hypot(q.x - p.x, q.y - p.y), ux = (q.x - p.x) / D, uy = (q.y - p.y) / D;
+    const e = exitLen(p, ux, uy), h = exitLen(q, -ux, -uy), ax = p.x + ux * e, ay = p.y + uy * e, bx = q.x - ux * h, by = q.y - uy * h;
+    lines.push([ax, ay, bx, by]);
+    if (o === 2 && p.t === "." && q.t === "."){
+      // 六角形の中の二重結合：内側に短い線を引く
+      let mx = 0, my = 0;
+      B.forEach(c => [[c.a, c.b], [c.b, c.a]].forEach(([i, j]) => { if ((i === a || i === b) && j !== a && j !== b && N[j].t === "."){ mx += N[j].x - N[i].x; my += N[j].y - N[i].y; } }));
+      const sd = (mx * -uy + my * ux) < -.01 ? -1 : 1, nx = -uy * sd * 2.8, ny = ux * sd * 2.8;
+      line(ax, ay, bx, by); line(ax + nx + ux * 2, ay + ny + uy * 2, bx + nx - ux * 2, by + ny - uy * 2);
+    } else if (o === 2){ [-1.6, 1.6].forEach(k => line(ax - uy * k, ay + ux * k, bx - uy * k, by + ux * k)); }
+    else { line(ax, ay, bx, by, w === 2 ? 2.4 : 1.2); if (o === 3) [-3, 3].forEach(k => line(ax - uy * k, ay + ux * k, bx - uy * k, by + ux * k)); }
+  });
+  N.forEach(n => {
+    if (/^B[hv]$/.test(n.t)){
+      const P = k => { const a = (k * 60 + (n.t === "Bv" ? 30 : 0)) * Math.PI / 180; return [n.x + RB * Math.cos(a), n.y + RB * Math.sin(a)]; };
+      for (let k = 0; k < 6; k++){
+        const [ax, ay] = P(k), [bx, by] = P(k + 1); line(ax, ay, bx, by);
+        if (k % 2 === 0){ const s = .8, z = (u, v, c) => c + ((u + (v - u) * .07) - c) * s; line(z(ax, bx, n.x), z(ay, by, n.y), z(bx, ax, n.x), z(by, ay, n.y)); }
+      }
+    }
+    if (!n.runs.length) return;
+    n.runs.forEach(([t, k], i) => { g += `<text x="${f(n.x - n.l + n.xs[i])}" y="${f(n.y + (k === "sub" ? 7 : k === "sup" ? -1.5 : 4.3))}" style="font:${k ? 8 : 12}px Arial,Helvetica,sans-serif;fill:${k ? INK : ECOL[t] || INK}">${t}</text>`; });
+  });
+  const put = [];
+  rects.forEach((r, i) => {
+    const w = [...caps[i]].reduce((t, c) => t + (/[!-~–]/.test(c) ? 4.8 : c === " " ? 2.5 : 8), 0), cx = (r[0] + r[2]) / 2;
+    const hit = y => { const q = [cx - w / 2, y - 4.5, cx + w / 2, y + 4.5], ov = z => z[0] < q[2] && z[2] > q[0] && z[1] < q[3] && z[3] > q[1];
+      return put.some(ov) || rects.some(ov) || N.some(n => { const b = /^B[hv]$/.test(n.t) ? RB : 0; return (b || n.runs.length) && ov([n.x - (b || n.l), n.y - (b || n.h), n.x + (b || n.r), n.y + (b || n.h + 2)]); })
+        || lines.some(([a, b, c, d]) => { for (let t = 0; t <= 1; t += .1){ const x = a + (c - a) * t, z = b + (d - b) * t; if (x > q[0] && x < q[2] && z > q[1] && z < q[3]) return true; } return false; }); };
+    let y = null; for (let k = 0; k < 9 && y === null; k++) for (const t of [r[3] + 6.5 + k * 4, r[1] - 6 - k * 4]) if (!hit(t)){ y = t; break; }
+    if (y === null) y = y1 + 8;
+    put.push([cx - w / 2, y - 4.5, cx + w / 2, y + 4.5]); grow(cx - w / 2, y - 4.5); grow(cx + w / 2, y + 4.5);
+    g += `<text x="${f(cx)}" y="${f(y + 3)}" text-anchor="middle" style="font:500 8px var(--sans,sans-serif);fill:#1f5fa8">${esc(caps[i])}</text>`;
+  });
+  k = k || MOLK; x0 -= 3; y0 -= 3; const W = x1 + 3 - x0, H = y1 + 4 - y0;
+  return `<svg viewBox="${f(x0)} ${f(y0)} ${f(W)} ${f(H)}" preserveAspectRatio="xMidYMid meet" style="width:${f(W * k)}px;height:${f(H * k)}px" role="img" aria-label="${esc(name)}の構造式">${g}${br}</svg>`;
+}
+const isRepeat = d => /\]n$/.test(d.fx);
+const svgOf = d => molSVG(d.mol, isRepeat(d), d.name);
+
+/* ===================== 出題範囲 ===================== */
+let disabled = new Set(store.get("orgcard-disabled", []));
+let sel = new Set(store.get("orgcard-scope", []));
+let selLv = new Set(store.get("orgcard-level", []));
+let current = store.get("orgcard-current", []);
+const matches = (d, k) => k === "f:" + d.field || k === "u:" + d.unit || d.tags.some(t => k === "t:" + t);
+const inScope = d => !disabled.has(d.id) && (selLv.size === 0 || selLv.has(d.level)) && (sel.size === 0 || [...sel].some(k => matches(d, k)));
+const rnd = n => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch(e) { return Math.floor(Math.random() * n); } };
+function reshuffle(){
+  const pool = DB.filter(inScope);
+  for (let i = pool.length - 1; i > 0; i--){ const j = rnd(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  current = pool.slice(0, count).map(d => d.id);
+  store.set("orgcard-current", current);
+}
+const pick = () => current.map(id => DB.find(d => d.id === id)).filter(d => d && inScope(d));
+
+function scopeChip(key, label, n, cls){
+  return `<button type="button" class="chip ${cls || ""}" data-scope="${esc(key)}" aria-pressed="${sel.has(key)}" ${n ? "" : "disabled"}>${esc(label)}<span class="n">${n}</span></button>`;
+}
+function renderScopebar(){
+  const live = DB.filter(d => !disabled.has(d.id));
+  const cnt = f => live.filter(f).length;
+  const n = DB.filter(inScope).length;
+  let h = `<span class="rowlbl">出題範囲</span><div class="row">
+    <button type="button" class="chip all" data-scope="" aria-pressed="${sel.size === 0}">すべて</button>
+    <span class="count ${n < count ? "warn" : ""}">対象 ${n}個${n < count ? `（${count}個に足りないため、${n}個だけ出題されます）` : ""}</span></div>`;
+  FIELDS.forEach(f => {
+    h += `<span class="rowlbl"></span><div class="row">${scopeChip("f:" + f, f, cnt(d => d.field === f), "field")}<span class="sep"></span>` +
+      unitsOf(f).map(u => scopeChip("u:" + u, u, cnt(d => d.unit === u))).join("") + `</div>`;
+  });
+  h += `<span class="rowlbl">難易度</span><div class="row">` + [1,2,3].map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${selLv.has(l)}" title="${LV[l][2]}">${LV[l][0]} ${LV[l][1]}<span class="n">${cnt(d => d.level === l)}</span></button>`).join("") + `<span class="count">何も選ばなければ全レベル</span></div>`;
+  h += `<span class="rowlbl">官能基など</span><div class="row">${ALLTAGS.map(t => scopeChip("t:" + t, t, cnt(d => d.tags.includes(t)))).join("")}</div>`;
+  $("scopebar").innerHTML = h;
+}
+
+const SAVE = "orgcard", BOOK = "有機化合物 構造式集", FORMWORD = "分野", UNITWORD = "個", QDEF = 12, QMAX = 12;
+const GRID = 12; // 1枚に入る数
+const onView = v => { $("printbtn").hidden = $("printboth").hidden = v === "db"; $("printlist").hidden = v !== "db"; };
+/* ===================== 2つのモード（ランダム出題／問題集） ===================== */
+// 問題番号：形式（分野）ごとに、単元の順に 1 からつけた通し番号。ランダム出題でも問題集でも同じ番号を使う
+const loadOpt = (k, v) => { try { const x = localStorage.getItem(SAVE + "-" + k); return x === null ? v : x; } catch(e) { return v; } };
+const saveOpt = (k, v) => { try { localStorage.setItem(SAVE + "-" + k, v); } catch(e) {} };
+let app = loadOpt("app", "rand") === "book" ? "book" : "rand";
+let count = Math.min(QMAX, Math.max(1, Math.round(+loadOpt("count", QDEF)) || QDEF));
+let bookF = loadOpt("bookf", ""); if (!FIELDS.includes(bookF)) bookF = "";
+const NUMS = new Map();
+FIELDS.forEach(f => { let n = 0; unitsOf(f).forEach(u => DB.forEach(d => { if (d.field === f && d.unit === u) NUMS.set(d.id, ++n); })); });
+const noOf = d => `【${d.field} ${NUMS.get(d.id)}】`;
+const bar = document.querySelector(".bar");
+const view = () => ["q", "a", "db"].find(v => !$("view-" + v).hidden);
+const rangeOf = ds => { const a = NUMS.get(ds[0].id), b = NUMS.get(ds[ds.length - 1].id); return a === b ? `${a}` : `${a}〜${b}`; };
+// 文字の読み込みと図の読み込みが終わるのを待つ（高さを正しく測るため）
+async function settle(box){
+  box.offsetHeight; await new Promise(r => setTimeout(r, 0));
+  const all = Promise.all([document.fonts ? document.fonts.ready : 0, ...[...box.querySelectorAll("img")].map(i => i.decode().catch(() => 0))]);
+  await Promise.race([all, new Promise(r => setTimeout(r, 5000))]);
+}
+
+/* ---------- 目次 ---------- */
+function tocHTML(list, qp, ap){
+  let h = `<div class="sheet toc"><h1>${BOOK}　目次</h1>`;
+  FIELDS.forEach(f => {
+    const us = list.filter(x => x.f === f); if (!us.length) return;
+    h += `<h2>${esc(f)}<small>${us.reduce((t, x) => t + x.ds.length, 0)}${UNITWORD}</small></h2><div class="tochead"><span>単元</span><span>番号</span><span>問題</span><span>解答</span></div>`;
+    us.forEach(x => { h += `<div class="tocrow"><button type="button" class="tu" data-go="${x.k}">${esc(x.u)}</button><i></i><span>${rangeOf(x.ds)}</span><button type="button" data-go="${x.k}" data-v="q">${qp[x.k]}ページ</button><button type="button" data-go="${x.k}" data-v="a">${ap[x.k]}ページ</button></div>`; });
+  });
+  return h + `</div>`;
+}
+
+/* ---------- 問題集を組み立てる ---------- */
+let bookKey = null, bookJob = 0;
+async function buildBook(redo){
+  if (bookKey === bookF && !redo) return;
+  const key = bookF, job = ++bookJob;
+  const list = []; FIELDS.forEach(f => { if (key && f !== key) return; unitsOf(f).forEach(u => { const ds = DB.filter(d => d.field === f && d.unit === u); if (ds.length) list.push({f, u, ds, k: "u" + list.length}); }); });
+  $("bjump").innerHTML = `<option value="">単元へ移動</option>` + FIELDS.map(f => { const us = list.filter(x => x.f === f); return us.length ? `<optgroup label="${esc(f)}">${us.map(x => `<option value="${x.k}">${esc(x.u)}（${rangeOf(x.ds)}）</option>`).join("")}</optgroup>` : ""; }).join("");
+  if (!redo) $("qbook").innerHTML = $("abook").innerHTML = `<p class="empty">問題集を作っています…</p>`;
+  const [q, a] = await Promise.all([makePages(list, "q"), makePages(list, "a")]);
+  if (job !== bookJob) return; // 作っている間に形式が選び直された
+  $("qbook").innerHTML = tocHTML(list, q.at, a.at); $("abook").innerHTML = tocHTML(list, q.at, a.at);
+  $("qbook").append(...q.pages); $("abook").append(...a.pages);
+  bookKey = key;
+  // 文字の読み込みが間に合わなかったときは、終わってからもう一度割り付ける
+  if (document.fonts && document.fonts.status === "loading") document.fonts.ready.then(() => { if (bookKey === bookF && job === bookJob) buildBook(true); });
+}
+
+/* ---------- モードと画面の切り替え ---------- */
+function syncBar(){
+  const v = view(), bk = app === "book";
+  $("qpages").hidden = $("apages").hidden = bk; $("qbook").hidden = $("abook").hidden = !bk;
+  document.querySelectorAll(".qonly").forEach(el => el.hidden = v === "db" || bk);
+  document.querySelectorAll(".bonly").forEach(el => el.hidden = v === "db" || !bk);
+  document.querySelectorAll("[data-app]").forEach(b => b.setAttribute("aria-pressed", v !== "db" && b.dataset.app === app));
+}
+const toTop = el => window.scrollTo(0, el ? el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 12 : 0);
+// 問題集で「問題画面」と「回答解説」を切り替えても、見ていた問題の位置を保つ
+function seen(){
+  if (app !== "book" || view() === "db" || window.scrollY < 200) return null;
+  const y = bar.offsetHeight + 24, el = [...$(view() + "book").querySelectorAll("[data-qid]")].find(e => e.getBoundingClientRect().bottom > y);
+  return el ? el.dataset.qid : null;
+}
+function setView(v){
+  const id = seen(), was = view();
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.view === v));
+  ["q", "a", "db"].forEach(x => $("view-" + x).hidden = x !== v);
+  onView(v); syncBar();
+  if (app === "book" && v !== "db" && v !== was) toTop(id && $(v + "book").querySelector(`[data-qid="${id}"]`));
+}
+async function setApp(a){
+  app = a; saveOpt("app", a);
+  if (view() === "db") setView("q");
+  syncBar(); window.scrollTo(0, 0);
+  if (a === "book") await buildBook();
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-app]"); if (m){ setApp(m.dataset.app); return; }
+  const g = e.target.closest("[data-go]"); if (g){ const v = g.dataset.v || view(); setView(v); toTop($(v + "book").querySelector(`[data-unit="${g.dataset.go}"]`)); }
+});
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+$("count").innerHTML = Array.from({length: QMAX}, (_, i) => `<option ${i + 1 === count ? "selected" : ""}>${i + 1}</option>`).join("");
+$("count").addEventListener("change", () => { count = +$("count").value; saveOpt("count", count); reshuffle(); render(); });
+$("bookf").innerHTML = `<option value="">すべての${FORMWORD}</option>` + FIELDS.filter(f => unitsOf(f).length).map(f => `<option ${f === bookF ? "selected" : ""}>${esc(f)}</option>`).join("");
+$("bookf").addEventListener("change", () => { bookF = $("bookf").selectedIndex ? $("bookf").value : ""; saveOpt("bookf", bookF); window.scrollTo(0, 0); buildBook(); });
+$("bjump").addEventListener("change", () => { const k = $("bjump").value; if (k) toTop($(view() + "book").querySelector(`[data-unit="${k}"]`)); $("bjump").value = ""; });
+$("totoc").addEventListener("click", () => window.scrollTo(0, 0));
+
+/* ===================== 問題・解答 ===================== */
+const qCard = (d, n, tag) => `
+    <div class="card" data-qid="${d.id}"><div class="ch"><span class="num">${n}</span><span class="nm">${esc(d.name)}</span>${lvBadge(d)}</div><div class="blank"></div><span class="id">${tag}</span></div>`;
+const aCard = (d, n, tag) => `
+    <div class="card acard" data-qid="${d.id}"><div class="ch"><span class="num">${n}</span><span class="nm">${esc(d.name)}</span>${lvBadge(d)}</div>
+      <div class="fig">${svgOf(d)}</div>
+      <div class="fx">${fxHTML(d.fx)}</div>
+      <div class="tg">${d.tags.map(t => `<span class="tagc">${esc(t)}</span>`).join("")}</div>
+      <div class="pt">${esc(d.pt)}</div><span class="id">${tag}</span></div>`;
+const gridOf = cards => `<div class="grid">${cards.join("")}${"<div></div>".repeat(Math.max(0, GRID - cards.length))}</div>`;
+function render(){
+  renderScopebar();
+  const scope = (sel.size ? "範囲：" + [...sel].map(k => k.slice(2)).join("・") + "　" : "") + (selLv.size ? "難易度：" + [...selLv].sort().map(l => LV[l][0]).join("・") + "　" : "");
+  const qs = pick(), tag = d => `<b>${noOf(d)}</b>`;
+  $("qpages").innerHTML = `<div class="sheet"><div class="shead"><h1>構造式カード　問題</h1><span class="no">${esc(scope)}</span></div>
+    <div class="name-row"><span>日付</span><span>名前</span><span>正解　　／${qs.length}</span></div>${gridOf(qs.map((d, i) => qCard(d, i + 1, tag(d))))}</div>`;
+  $("apages").innerHTML = `<div class="sheet"><div class="shead"><h1>構造式カード　解答</h1><span class="no">${esc(scope)}</span></div>${gridOf(qs.map((d, i) => aCard(d, i + 1, tag(d))))}</div>`;
+}
+// 問題集：1枚に12個ずつ、分野ごとに用紙を改めて並べる
+async function makePages(list, v){
+  const pages = [], at = {};
+  FIELDS.forEach(f => {
+    const all = list.filter(x => x.f === f).flatMap(x => x.ds.map((d, i) => ({d, x, first: !i})));
+    for (let i = 0; i < all.length; i += GRID){
+      const part = all.slice(i, i + GRID), pg = document.createElement("div"); pg.className = "sheet bsheet"; pages.push(pg);
+      const units = [...new Set(part.map(p => p.x.u))];
+      pg.innerHTML = `<div class="shead"><h1>${esc(f)}　${v === "q" ? "問題" : "解答"}</h1><span class="no">${esc(units.join("・"))}</span></div>${gridOf(part.map(p => (v === "q" ? qCard : aCard)(p.d, NUMS.get(p.d.id), esc(p.x.u))))}<div class="bfoot">${v === "q" ? "問題" : "解答"} ${pages.length}</div>`;
+      part.forEach((p, j) => { if (p.first){ at[p.x.k] = pages.length; pg.querySelectorAll(".card")[j].dataset.unit = p.x.k; } });
+    }
+  });
+  return {pages, at};
+}
+
+/* ===================== データベース ===================== */
+const norm = t => String(t).normalize("NFKC").toLowerCase();
+const dbTags = new Set();
+function fillSelects(){
+  const f = $("dbf").value, u = $("dbu").value;
+  $("dbf").innerHTML = `<option value="">すべて</option>` + FIELDS.map(x => `<option ${x === f ? "selected" : ""}>${esc(x)}</option>`).join("");
+  const units = f ? unitsOf(f) : FIELDS.flatMap(unitsOf);
+  $("dbu").innerHTML = `<option value="">すべて</option>` + units.map(x => `<option ${x === u ? "selected" : ""}>${esc(x)}</option>`).join("");
+  if (!units.includes(u)) $("dbu").value = "";
+}
+function highlight(text, words){
+  let h = esc(text);
+  words.forEach(w => { h = h.replace(new RegExp(esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); });
+  return h;
+}
+function renderDB(){
+  fillSelects();
+  $("dbtags").innerHTML = `<span style="font-size:13px;color:#4b5563">官能基など</span>` +
+    ALLTAGS.map(t => `<button type="button" class="chip" data-dbtag="${esc(t)}" aria-pressed="${dbTags.has(t)}">${esc(t)}</button>`).join("");
+  const words = norm($("dbq").value).split(/\s+/).filter(Boolean);
+  const f = $("dbf").value, u = $("dbu").value, lvv = +$("dblv").value, onlyOn = $("dbon").checked;
+  const hit = DB.filter(d => (!f || d.field === f) && (!u || d.unit === u) && (!lvv || d.level === lvv) && (!onlyOn || !disabled.has(d.id)) &&
+    [...dbTags].every(t => d.tags.includes(t)) && words.every(w => norm([d.name, d.fx, d.pt, d.unit, d.field, ...d.tags].join(" ")).includes(w)));
+  $("dbres").textContent = `${hit.length}個 / 全${DB.length}個`;
+  if (!hit.length){ $("dblist").innerHTML = `<p class="empty">条件に合う化合物がありません。検索語や絞り込みを変えてみてください。</p>`; return; }
+  const hw = $("dbq").value.trim().split(/\s+/).filter(Boolean);
+  let h = "";
+  FIELDS.forEach(fl => {
+    const inF = hit.filter(d => d.field === fl); if (!inF.length) return;
+    h += `<div class="grp"><h2>${esc(fl)}<small>${inF.length}個</small></h2>`;
+    unitsOf(fl).forEach(un => {
+      const inU = inF.filter(d => d.unit === un); if (!inU.length) return;
+      h += `<h3 class="unit">${esc(un)}</h3><div class="dbgrid">` + inU.map(d => `
+        <article class="dbitem ${disabled.has(d.id) ? "off" : ""}">
+          <div class="meta"><b>${noOf(d)}</b><span>No.${d.id}</span><span class="lv${d.level}" style="font-weight:700">${LV[d.level][0]} ${LV[d.level][1]}</span>
+            <label><input type="checkbox" id="use-${d.id}" data-id="${d.id}" ${disabled.has(d.id) ? "" : "checked"}> 出題する</label></div>
+          <h3>${highlight(d.name, hw)}</h3>
+          <div class="dfig">${svgOf(d)}</div>
+          <div class="dfx">${fxHTML(d.fx)}</div>
+          <div class="tg">${d.tags.map(t => `<button type="button" class="chip tagc" data-dbtag="${esc(t)}" aria-pressed="${dbTags.has(t)}">${esc(t)}</button>`).join("")}</div>
+          <p>${highlight(d.pt, hw)}</p>
+        </article>`).join("") + `</div>`;
+    });
+    h += `</div>`;
+  });
+  $("dblist").innerHTML = h;
+}
+
+/* ===================== 操作 ===================== */
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-scope]");
+  if (c){ const k = c.dataset.scope; if (k === "") sel.clear(); else sel.has(k) ? sel.delete(k) : sel.add(k); store.set("orgcard-scope", [...sel]); reshuffle(); render(); return; }
+  const lv = e.target.closest("[data-lv]");
+  if (lv){ const k = +lv.dataset.lv; selLv.has(k) ? selLv.delete(k) : selLv.add(k); store.set("orgcard-level", [...selLv]); reshuffle(); render(); return; }
+  const t = e.target.closest("[data-dbtag]");
+  if (t){ const k = t.dataset.dbtag; dbTags.has(k) ? dbTags.delete(k) : dbTags.add(k); renderDB(); }
+});
+$("dblist").addEventListener("change", e => {
+  const id = +e.target.dataset.id; if (!id) return;
+  e.target.checked ? disabled.delete(id) : disabled.add(id);
+  store.set("orgcard-disabled", [...disabled]);
+  if (current.includes(id) || current.length < count) reshuffle();
+  renderDB(); render();
+});
+["dbq","dbu","dblv","dbon"].forEach(id => $(id).addEventListener("input", renderDB));
+$("dbf").addEventListener("input", () => { $("dbu").value = ""; renderDB(); });
+$("dbreset").addEventListener("click", () => { $("dbq").value = ""; $("dbf").value = ""; $("dbu").value = ""; $("dblv").value = ""; $("dbon").checked = false; dbTags.clear(); renderDB(); });
+$("shuffle").addEventListener("click", () => { reshuffle(); render(); });
+$("printbtn").addEventListener("click", () => window.print());
+$("printboth").addEventListener("click", () => { document.body.classList.add("print-both"); window.print(); });
+// 一覧の印刷：用紙カードと違って内容がページをまたぐので、そのときだけ用紙の余白をつける
+$("printlist").addEventListener("click", () => {
+  const cond = [];
+  const q = $("dbq").value.trim(); if (q) cond.push("検索：" + q);
+  if ($("dbf").value) cond.push("分野：" + $("dbf").value);
+  if ($("dbu").value) cond.push("単元：" + $("dbu").value);
+  if ($("dblv").value) cond.push("難易度：" + LV[$("dblv").value][0]);
+  if (dbTags.size) cond.push("官能基など：" + [...dbTags].join("・"));
+  if ($("dbon").checked) cond.push("出題対象のみ");
+  $("listcond").textContent = (cond.length ? cond.join("　") + "　" : "") + $("dbres").textContent;
+  let pg = document.getElementById("listpage");
+  if (!pg){ pg = document.createElement("style"); pg.id = "listpage"; document.head.appendChild(pg); }
+  pg.textContent = "@media print{@page{size:A4;margin:11mm 11mm 12mm}}";
+  document.body.classList.add("print-list");
+  window.print();
+});
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("print-both", "print-list");
+  const pg = document.getElementById("listpage"); if (pg) pg.textContent = "";
+});
+if (pick().length !== Math.min(count, DB.filter(inScope).length)) reshuffle();
+render(); renderDB(); syncBar();
+if (app === "book") buildBook();
+</script>
+</body>
+</html>

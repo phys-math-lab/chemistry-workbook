@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有機化学 記述問題プリント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap">
+<style>
+/* レイアウト：画面では机の上にA4用紙を並べた見た目、印刷時は用紙だけを出力 */
+:root{
+  --desk:#e6e9ee;      /* 画面の背景（机） */
+  --paper:#ffffff;     /* 用紙 */
+  --ink:#1b1d22;       /* 文字・線 */
+  --muted:#6b7280;     /* 補足 */
+  --rule:#c9ced6;      /* 薄い罫線 */
+  --accent:#1f5fa8;    /* 図の強調（電子・矢印） */
+  --warn:#c0392b;      /* 図の反発・δ− など */
+  --tint:#eef3fa;      /* ラベルの地 */
+  --bar:#ffffff;
+  --bar-fg:#1b1d22;
+  --serif:"Noto Serif JP","Yu Mincho","YuMincho","Hiragino Mincho ProN",serif;
+  --sans:"Noto Sans JP","Yu Gothic","YuGothic","Hiragino Sans","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --desk:#24272d; --bar:#2e3238; --bar-fg:#e9ebef; --muted:#9aa1ad; color-scheme:dark }
+}
+:root[data-theme="dark"]{ --desk:#24272d; --bar:#2e3238; --bar-fg:#e9ebef; --muted:#9aa1ad; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--sans)}
+
+/* ===== 操作バー ===== */
+.bar{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--bar-fg);
+  border-bottom:1px solid var(--rule);
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.tabs{display:flex;gap:4px}
+.tabs button{font:500 14px var(--sans);border:1px solid var(--rule);background:transparent;color:inherit;
+  padding:7px 14px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.set{display:flex;align-items:center;gap:6px;font-size:14px}
+.set input{width:64px;font:700 16px var(--sans);text-align:center;padding:5px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink)}
+.set button,.print{font:500 14px var(--sans);border:1px solid var(--rule);background:transparent;color:inherit;padding:6px 10px;border-radius:6px;cursor:pointer}
+.print{margin-left:auto;background:var(--accent);color:#fff;border-color:var(--accent)}
+.foldbtn{font:500 14px var(--sans);border:1px solid var(--rule);background:transparent;color:inherit;padding:7px 12px;border-radius:6px;cursor:pointer}
+.bar.fold .scopebar,.bar.fold .hint{display:none}
+.hint{flex-basis:100%;font-size:12px;color:var(--muted);margin:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ===== 用紙 ===== */
+.desk{padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:auto}
+.sheet{width:210mm;min-height:297mm;margin:0 auto 24px;background:var(--paper);color:#1b1d22;
+  box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.08);padding:14mm 16mm}
+.view[hidden]{display:none!important}
+
+/* --- 問題画面（手書きラフ準拠） --- */
+.qsheet{height:297mm;display:flex;flex-direction:column}
+.qsheet .top{border-top:1.6pt solid #1b1d22}
+.qsheet h1{font:700 22pt var(--serif);letter-spacing:.6em;text-indent:.6em;text-align:center;margin:7mm 0 6mm}
+.qlist{flex:1;display:flex;flex-direction:column;gap:3mm}
+.qitem{flex:1;display:flex;gap:3mm;align-items:flex-start}
+.num{flex:none;width:6.2mm;height:6.2mm;border:1pt solid #1b1d22;display:grid;place-items:center;
+  font:700 10pt var(--sans);margin-top:.6mm}
+.qtext{font:400 calc(12pt*var(--fs,1))/1.75 var(--serif);margin:0}
+.qsheet .bottom{border-top:1.6pt solid #1b1d22;padding-top:2mm;display:flex;justify-content:flex-end;
+  font:400 8pt var(--sans);color:#6b7280}
+
+/* --- 回答解説 --- */
+.asheet h1{font:700 15pt var(--serif);margin:0;letter-spacing:.1em}
+.ahead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.6pt solid #1b1d22;padding-bottom:3mm;margin-bottom:5mm}
+.ahead .no{font:400 9pt var(--sans);color:#6b7280}
+.aitem{break-inside:avoid;page-break-inside:avoid;margin-bottom:6mm}
+.aq{display:flex;gap:3mm;align-items:flex-start;margin-bottom:2mm}
+.aq .qtext{font-size:10.5pt}
+.lv{font:700 8pt var(--sans);white-space:nowrap;margin-right:1.5mm;letter-spacing:.05em}
+.lv small{font-size:7pt;font-weight:500;margin-left:1mm;letter-spacing:0}
+.lv1{color:#c0392b}.lv2{color:#b7791f}.lv3{color:#6b7280}
+.dbitem .lv{font-size:12px}.dbitem .lv small{font-size:11px}
+.chip.lvchip{font-weight:700}
+.cat{font:500 8pt var(--sans);color:#1f5fa8;border:.8pt solid #1f5fa8;padding:0 1.5mm;margin-right:1.5mm;white-space:nowrap}
+.abody{display:grid;grid-template-columns:1fr 80mm;border:1pt solid #1b1d22}
+.atext{display:grid;grid-template-rows:auto auto;min-width:0}
+.blk{display:grid;grid-template-columns:13mm 1fr}
+.blk + .blk{border-top:.6pt solid #c9ced6}
+.lab{background:#eef3fa;font:700 8.5pt var(--sans);display:grid;place-items:center;writing-mode:vertical-rl;letter-spacing:.2em;padding:2mm 0}
+.blk p{margin:0;padding:2mm 3mm;font:400 9.5pt/1.7 var(--serif)}
+.blk.ans p{font-weight:600}
+.fig{border-left:1pt solid #1b1d22;padding:2mm;display:flex;align-items:center;justify-content:center}
+.fig svg{width:100%;height:auto;display:block}
+.fig .none{font-size:8pt;color:#6b7280}
+
+/* --- データベース --- */
+.db{max-width:1000px;margin:0 auto;display:grid;gap:14px}
+.dbitem{background:var(--paper);color:#1b1d22;border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:1fr 240px;gap:16px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.dbitem .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:#6b7280;margin-bottom:6px}
+.dbitem h3{font:600 15px/1.6 var(--serif);margin:0 0 8px}
+.dbitem dl{margin:0;display:grid;grid-template-columns:4em 1fr;gap:4px 8px;font:400 13px/1.7 var(--serif)}
+.dbitem dt{font:700 12px var(--sans);color:#1f5fa8;padding-top:2px}
+.dbitem dd{margin:0}
+.tagbar{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.tagbar .lbl{color:var(--muted);margin-right:2px}
+.chip{font:500 13px var(--sans);border:1px solid var(--rule);background:transparent;color:inherit;padding:4px 11px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.all[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.count{color:var(--muted);font-size:12px;margin-left:4px}
+.count.warn{color:var(--warn);font-weight:700}
+.dbitem .chip{font-size:11px;padding:1px 8px;color:#1f5fa8;border-color:#1f5fa8}
+.dbitem .chip[aria-pressed="true"]{color:#fff;background:#1f5fa8}
+.dbitem label{display:flex;gap:4px;align-items:center;cursor:pointer;color:#1b1d22}
+.dbitem.off{opacity:.5}
+.dbfig{min-width:0}
+.dbfig svg{width:100%;height:auto}
+@media (max-width:640px){.dbitem{grid-template-columns:1fr}}
+
+/* 出題範囲バー */
+.scopebar{flex-basis:100%;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start;font-size:13px}
+.scopebar .rowlbl{color:var(--muted);padding-top:5px;white-space:nowrap}
+.scopebar .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.chip .n{opacity:.7;font-size:11px;margin-left:3px}
+.chip:disabled{opacity:.4;cursor:default}
+.chip.field{font-weight:700}
+.sep{width:1px;height:18px;background:var(--rule);margin:0 2px}
+.shuffle{font:700 14px var(--sans)!important;background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important;padding:7px 14px!important}
+.print2{background:var(--ink)!important;border-color:var(--ink)!important}
+/* データベース検索 */
+.dbtools{max-width:1000px;margin:0 auto 16px;background:var(--paper);color:#1b1d22;border-radius:8px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.dbtools .line{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.dbtools input[type=search]{flex:1 1 280px;min-width:0;font:400 15px var(--sans);padding:8px 12px;border:1px solid #c9ced6;border-radius:6px;color:#1b1d22;background:#fff}
+.dbtools select{font:400 14px var(--sans);padding:6px 8px;border:1px solid #c9ced6;border-radius:6px;background:#fff;color:#1b1d22}
+.dbtools label{font-size:13px;display:flex;gap:6px;align-items:center;color:#4b5563}
+.dbtools .chip{color:#1b1d22;font-size:12px;padding:3px 10px}
+.dbtools .res{font-size:13px;color:#4b5563;margin-left:auto}
+.dbtools .reset{font:500 13px var(--sans);border:1px solid #c9ced6;background:#fff;color:#1b1d22;border-radius:6px;padding:5px 10px;cursor:pointer}
+.grp{max-width:1000px;margin:0 auto;display:grid;gap:12px}
+.grp h2{font:700 16px var(--sans);margin:18px 0 0;color:var(--bar-fg);display:flex;gap:8px;align-items:baseline}
+.grp h2 small{font-weight:400;font-size:12px;color:var(--muted)}
+.grp h3.unit{font:700 14px var(--sans);margin:6px 0 0;color:var(--bar-fg);border-left:3px solid var(--accent);padding-left:8px}
+.empty{max-width:1000px;margin:24px auto;text-align:center;color:var(--muted)}
+.dbitem .crumb{color:#1f5fa8;font-weight:500}
+mark{background:#fff1a8;color:inherit;padding:0 1px}
+
+/* 図の中の文字 */
+svg text{font-family:var(--sans);fill:#1b1d22}
+
+/* ===== モードの切り替えと問題集 ===== */
+.modes{display:flex;gap:4px}
+.modes button{font:700 14px var(--sans);border:1px solid var(--accent);background:transparent;color:inherit;padding:7px 12px;border-radius:6px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.cntsel{font:500 14px var(--sans);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bookbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cntsel select,.bookbar select,.bookbar button{font:500 14px var(--sans);padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--bar);color:inherit;max-width:230px}
+.bookbar button{padding:7px 12px;cursor:pointer}
+.qno{font:700 .82em var(--sans);color:#1f5fa8;margin-right:.3em;margin-left:-.4em;white-space:nowrap}
+.abody.nofig{grid-template-columns:1fr}
+.toc h1{font:700 18pt var(--serif);letter-spacing:.2em;text-align:center;margin:4mm 0 6mm}
+.toc h2{font:700 12pt var(--sans);margin:5mm 0 1mm;border-bottom:1.2pt solid #1b1d22;padding-bottom:1mm}
+.toc h2 small{font-weight:400;font-size:9pt;color:#6b7280;margin-left:3mm}
+.tochead,.tocrow{display:grid;grid-template-columns:auto 1fr 22mm 20mm 20mm;gap:2mm;align-items:baseline;font:400 10pt/1.5 var(--sans)}
+.tochead{color:#6b7280;font-size:8pt}
+.tochead span:first-child{grid-column:1 / 3}
+.tochead span:not(:first-child),.tocrow span,.tocrow button:not(.tu){text-align:right}
+.tocrow i{border-bottom:1pt dotted #9aa1ad;transform:translateY(-1mm)}
+.tocrow button{font:inherit;color:#1f5fa8;background:none;border:0;padding:0;cursor:pointer}
+.tocrow button:hover{text-decoration:underline}
+.tocrow .tu{color:#1b1d22;font-weight:500;text-align:left}
+.qsheet .qlist > *{zoom:var(--z,1)}
+.qlist.cont{padding-top:6mm}
+.bsheet{height:297mm;display:flex;flex-direction:column}
+.bsheet.tall{height:auto}
+.bsheet.meas{position:absolute;left:-300mm;top:0;visibility:hidden;margin:0}
+.bhead{flex:none;height:8mm;display:flex;justify-content:space-between;gap:6mm;font:400 8.5pt var(--sans);color:#6b7280;border-bottom:.8pt solid #1b1d22;margin-bottom:4mm;white-space:nowrap;overflow:hidden}
+.bbody{flex:1;min-height:0}
+.meas .bbody:not(:empty){flex:none}
+.bfoot{flex:none;height:7mm;padding-top:2mm;text-align:center;font:500 9pt var(--sans)}
+.bk{display:flow-root;padding-bottom:4.5mm}
+.bsheet .bform{font:700 18pt var(--serif);letter-spacing:.12em;text-indent:0;text-align:left;margin:0}
+.bsheet .bunit{font:700 12.5pt var(--sans);margin:1mm 0 0;border-left:3pt solid #1f5fa8;padding-left:2.5mm}
+.bunit small{font-weight:400;font-size:9pt;color:#6b7280;margin-left:3mm}
+.bsheet .num{width:auto;min-width:8mm;padding:0 1mm}
+.bsheet .aitem{margin-bottom:0}
+.bsheet.qsheet .qitem .qtext{font-size:10.5pt;line-height:1.7;flex:1;min-width:0}
+.bsheet.qsheet .qitem .past{font-size:10pt;line-height:1.6}
+.bsheet.qsheet .qitem .dense{font-size:9.5pt;line-height:1.5}
+.bsheet.qsheet .lead{font-size:10pt}
+
+/* ===== 印刷 ===== */
+@page{size:A4 portrait;margin:12mm 0}
+
+/* --- リード文 --- */
+.lead{display:block;border:.8pt solid #1b1d22;border-left:3pt solid #1f5fa8;padding:1.4mm 3mm;margin:0 0 1.6mm;font:400 calc(11pt*var(--fs,1))/1.7 var(--serif);background:#fafbfd}
+.aq .lead{font-size:9.5pt;padding:1mm 2.5mm}
+.dbitem h3 .lead{font-size:14px;font-weight:400;padding:6px 10px;margin-bottom:6px}
+.qitem .qtext,.aq .qtext{flex:1;min-width:0}
+/* --- 官能基の図 --- */
+.mols{display:flex;flex-direction:column;gap:3mm;width:100%}
+.mols.st{flex-direction:row;flex-wrap:wrap;gap:1.6mm 4mm;align-items:flex-start}.mols.st svg{display:block}.mols.st .mol{max-width:100%}.mols.st .fgnote{width:100%}.fig .mol svg,.dbfig .mol svg{max-width:100%;height:auto}
+.mol .mn{font:700 8pt var(--sans);color:#6b7280;margin-bottom:.5mm}
+.mol .ms{font:500 10.5pt/1.5 var(--sans);color:#1b1d22;overflow-wrap:anywhere}
+.g{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;line-height:1.35;margin:0 .4mm}
+.g b{background:#eef3fa;border:.8pt solid #1f5fa8;color:#1f5fa8;padding:0 1.2mm;border-radius:1mm;font-weight:700}
+.g small{font:500 6.5pt/1.3 var(--sans);color:#1f5fa8;margin-top:.5mm;white-space:nowrap}
+.fgnote{font:400 6.5pt var(--sans);color:#6b7280;text-align:right}
+.dbfig .mol .ms{font-size:14px}.dbfig .mol .mn{font-size:11px}.dbfig .g small{font-size:10px}.dbfig .fgnote{font-size:10px}
+@media print{
+  body{background:#fff}
+  .bar{display:none}
+  .desk{padding:0;overflow:visible}
+  .sheet{margin:0;box-shadow:none;width:210mm;padding:0 16mm;min-height:0}
+  .qsheet{height:272mm}
+  .asheet{min-height:0}
+  #view-db{display:none!important}
+  body.print-both #view-q, body.print-both #view-a{display:block!important}
+  .bsheet{height:272mm}
+  .bsheet.tall{height:auto}
+  .sheet + .sheet{break-before:page;page-break-before:always}
+  body.print-both #abook .toc{display:none}
+  body.print-both #view-a{break-before:page;page-break-before:always}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="modes" role="group" aria-label="モード"><button type="button" data-app="rand" aria-pressed="true">ランダム出題</button><button type="button" data-app="book" aria-pressed="false">問題集</button></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-q" aria-selected="true" data-view="q">問題画面</button>
+    <button role="tab" id="tab-a" aria-selected="false" data-view="a">回答解説</button>
+    <button role="tab" id="tab-db" aria-selected="false" data-view="db">データベース</button>
+  </div>
+  <div class="set qonly">
+    <label class="cntsel qonly" for="count">問題数 <select id="count"></select></label>
+    <button type="button" id="shuffle" class="shuffle">ランダムに出題し直す</button>
+  </div>
+  <div class="bookbar bonly" hidden><button type="button" id="totoc">目次へ</button><select id="bjump" aria-label="単元へ移動"></select><select id="bookf" aria-label="表示する分野"></select></div>
+  <button type="button" id="foldbtn" class="foldbtn qonly" aria-expanded="true" aria-controls="scopebar">▲ 出題設定をしまう</button>
+  <button type="button" class="print" id="printbtn">表示中のページを印刷</button>
+  <button type="button" class="print print2" id="printboth" style="margin-left:0">問題と解答解説をまとめて印刷</button>
+  <div class="scopebar qonly" id="scopebar"></div>
+  <p class="hint qonly">出題範囲で分野・単元・タグを選ぶと、その問題だけから出題されます（複数選ぶと、どれかに当てはまる問題が対象）。難易度を選ぶと、さらにその難易度の問題だけに絞られます（★ 超頻出：これがわからないとまずい／★★ 頻出：理解できていれば十分／★★★ 発展：難関大で差がつく）。「ランダムに出題し直す」を押すたびに、選んだ数（1〜10問）の問題が入れ替わります。「構造決定」は別枠で、出題範囲で「構造決定」（またはその単元）を選んだときだけ出題され、1枚に3問までです。それ以外の問題は、枠内のリード文（実験結果や性質）から官能基や性質を推理して答えます。解答解説の図では、色付きの部分が推測できる官能基です。問題と解答解説は常に同じ問題です。「問題集」に切り替えると、全問題が分野ごとに1から番号順に並び、最初に単元の目次が付きます。ランダム出題の【 】の中の番号は、問題集の番号と同じです。倍率は100%で印刷してください。</p>
+</div>
+<script>
+// 出題範囲・難易度・タグ・説明文をしまう／出すボタン（状態は記憶する）
+(() => {
+  const bar = document.querySelector(".bar"), b = document.getElementById("foldbtn"), key = "orgl-fold";
+  const set = on => { bar.classList.toggle("fold", on); b.setAttribute("aria-expanded", String(!on)); b.textContent = on ? "▼ 出題設定を開く" : "▲ 出題設定をしまう"; };
+  let on = false; try { on = localStorage.getItem(key) === "1"; } catch(e) {}
+  set(on);
+  b.addEventListener("click", () => { on = !on; set(on); try { localStorage.setItem(key, on ? "1" : "0"); } catch(e) {} });
+})();
+</script>
+
+<div class="desk">
+  <section class="view" id="view-q"><div id="qpages"></div><div id="qbook" hidden></div></section>
+
+  <section class="view" id="view-a" hidden><div id="apages"></div><div id="abook" hidden></div></section>
+
+  <section class="view" id="view-db" hidden>
+    <div class="dbtools">
+      <div class="line">
+        <input type="search" id="dbq" placeholder="リード文・解答・解説から検索（例：銀鏡　塩化鉄　加水分解）" aria-label="問題を検索">
+        <button type="button" class="reset" id="dbreset">条件をクリア</button>
+      </div>
+      <div class="line">
+        <label for="dbf">分野 <select id="dbf"></select></label>
+        <label for="dbu">単元 <select id="dbu"></select></label>
+        <label for="dbt">分類 <select id="dbt"><option value="">すべて</option><option>官能基の推定</option><option>複数の手がかり</option><option>構造の推定</option><option>性質の推定</option><option>理由の説明</option><option>計算</option><option>構造決定</option></select></label>
+        <label for="dblv">難易度 <select id="dblv"><option value="">すべて</option><option value="1">★ 超頻出</option><option value="2">★★ 頻出</option><option value="3">★★★ 発展</option></select></label>
+        <label><input type="checkbox" id="dbon"> 出題対象のみ</label>
+        <span class="res" id="dbres"></span>
+      </div>
+      <div class="line" id="dbtags"></div>
+    </div>
+    <div id="dblist"></div>
+  </section>
+</div>
+
+<script>
+/* ===================== 問題データベース（有機化学・リード文から官能基を推定） ===================== */
+// 問題を追加するときは、この配列に1問ずつ足していく（id は重複しない番号）
+// unit：単元　tags：キーワード　type：分類　lv：難易度（1 超頻出／2 頻出／3 発展）
+// L：リード文（実験結果・性質）　q：問い　fig：答えの官能基を示す図 [名前, 構造]（[[官能基|名前]] が色付きで強調される）。
+// 構造が = で始まるときは構造式を描く [名前, "=構造式", 色付きの部分の説明…]（書き方は「構造式の描画」の説明を参照。=[ なら [ ]n で囲む）
+const G = "官能基の推定", M = "複数の手がかり", C = "構造の推定", N = "性質の推定", R = "理由の説明", K = "計算";
+const RAW = [
+/* ---------- 金属Na・酸と塩基 ---------- */
+{id:1,unit:"金属Na・酸と塩基",tags:["金属Na"],type:G,lv:1,
+ L:"化合物 A に金属ナトリウムを加えると、気体が発生した。",
+ q:"発生した気体は何か。また、化合物 A がもつと推測できる官能基を答えよ。",
+ fig:[["アルコールなど","=R-OH_1","ヒドロキシ基"],["カルボン酸","=R-C_1(=8O_1)-OH_1","カルボキシ基"]],
+ a:"気体は水素。化合物 A はヒドロキシ基（–OH）をもつ（アルコール・フェノール・カルボン酸のいずれか）。",
+ e:"–OH の H が Na と置き換わって H<sub>2</sub> が出る。カルボキシ基 –COOH も –OH を含むので反応する。この結果だけではアルコールかフェノールかカルボン酸かは決まらない。逆に「Na と反応しない」なら –OH がない（エーテル・エステル・炭化水素など）。"},
+{id:2,unit:"金属Na・酸と塩基",tags:["酸の強さ"],type:G,lv:1,
+ L:"水に溶けにくい芳香族化合物 A・B・C がある。A は炭酸水素ナトリウム水溶液に気体を発生しながら溶けた。B は水酸化ナトリウム水溶液には溶けたが、炭酸水素ナトリウム水溶液には溶けなかった。C は塩酸には溶けたが、水酸化ナトリウム水溶液には溶けなかった。",
+ q:"A・B・C がもつと推測できる官能基をそれぞれ答えよ。また、そう判断した理由を、酸・塩基の強さに着目して説明せよ。",
+ fig:[["A","=R-C_1(=8O_1)-OH_1","カルボキシ基"],["B","=Bh-OH_1","フェノール性ヒドロキシ基"],["C","=R-NH2_1","アミノ基"]],
+ a:"A：カルボキシ基。炭酸より強い酸なので、炭酸水素ナトリウムから二酸化炭素を発生させる。B：フェノール性ヒドロキシ基。酸性なので水酸化ナトリウムとは塩をつくるが、炭酸より弱い酸なので炭酸水素ナトリウムとは反応しない。C：アミノ基。塩基性なので塩酸と塩をつくる。",
+ e:"酸の強さ：塩酸・硫酸・スルホン酸 ＞ カルボン酸 ＞ 炭酸 ＞ フェノール類。塩（イオン）になると水に溶けるようになる。スルホ基をもつ化合物も A と同じ反応を示すが、水によく溶けることが多い。"},
+{id:5,unit:"金属Na・酸と塩基",tags:["金属Na","水素結合"],type:G,lv:1,
+ L:"分子式 C<sub>2</sub>H<sub>6</sub>O の化合物 E は、金属ナトリウムを加えても反応しなかった。また、同じ分子式の化合物よりも沸点がずっと低かった。",
+ q:"化合物 E がもつ結合の名称と、E の示性式を答えよ。",
+ fig:[["E：ジメチルエーテル","=CH3-O_1-CH3","エーテル結合"]],
+ a:"エーテル結合。示性式は CH<sub>3</sub>OCH<sub>3</sub>（ジメチルエーテル）。",
+ e:"C<sub>2</sub>H<sub>6</sub>O はエタノールかジメチルエーテル。Na と反応しないので –OH がない。–OH がないと分子間で水素結合をつくれないため、エタノールより沸点が低い。"},
+{id:6,unit:"金属Na・酸と塩基",tags:["酸の強さ"],type:G,lv:2,
+ L:"化合物 F は水によく溶け、その水溶液は強い酸性を示した。F はベンゼン環をもち、炭酸水素ナトリウム水溶液を加えると気体を発生した。F のナトリウム塩の水溶液は中性で、硬水中でもよく泡立つ洗剤として使われている。",
+ q:"化合物 F がもつと推測できる官能基を答えよ。",
+ fig:[["推測できる構造","=R-Bh-SO3H_1","スルホ基"]],
+ a:"スルホ基（–SO<sub>3</sub>H）。",
+ e:"水溶液が「強い」酸性、ナトリウム塩が中性（強酸と強塩基の塩）であることが、カルボキシ基（弱酸）との違い。アルキルベンゼンスルホン酸ナトリウムは合成洗剤の主成分。陽イオン交換樹脂もスルホ基をもつ。"},
+{id:7,unit:"金属Na・酸と塩基",tags:["エステル化"],type:G,lv:2,
+ L:"化合物 G にエタノールと少量の濃硫酸を加えて加熱すると、果実のような香りのする、水に溶けにくい液体が生じた。",
+ q:"化合物 G がもつと推測できる官能基と、生じた液体がもつ結合の名称を答えよ。",
+ fig:[["生じた液体","=R-C_1(=8O_1)-O_1-CH2-CH3","エステル結合"]],
+ a:"G はカルボキシ基をもつ。生じた液体はエステル結合をもつ（エステル）。",
+ e:"カルボン酸とアルコールが脱水縮合するとエステルができる（エステル化）。果実の香り・水に溶けにくい・中性、はエステルの典型的な性質。濃硫酸は触媒。"},
+
+/* ---------- 呈色・沈殿反応 ---------- */
+{id:8,unit:"呈色・沈殿反応",tags:["塩化鉄(Ⅲ)"],type:G,lv:1,
+ L:"化合物 H の水溶液に塩化鉄(Ⅲ)水溶液を加えると、紫色に呈色した。",
+ q:"化合物 H がもつと推測できる官能基を答えよ。",
+ fig:[["推測できる構造（例：フェノール）","=Bh-OH_1","フェノール性ヒドロキシ基"]],
+ a:"フェノール性ヒドロキシ基（ベンゼン環に直接結合したヒドロキシ基）。",
+ e:"あわせて予想できる性質：水溶液は弱酸性、NaOH 水溶液に溶ける、NaHCO<sub>3</sub> とは反応しない、Na と反応して H<sub>2</sub>、臭素水で白色沈殿（フェノールの場合）。ベンゼン環に CH<sub>2</sub> を介してついた –OH（ベンジルアルコール）は呈色しない。"},
+{id:9,unit:"呈色・沈殿反応",tags:["ヨードホルム反応"],type:G,lv:1,
+ L:"化合物 I にヨウ素と水酸化ナトリウム水溶液を加えて温めると、特有のにおいをもつ黄色の沈殿が生じた。",
+ q:"化合物 I がもつと推測できる部分構造を2通り答えよ。また、生じた黄色の沈殿の化学式を答えよ。",
+ fig:[["推測できる構造①","=CH3_1-C_1(=8O_1)-R","アセチル基"],["推測できる構造②","=CH3_1-CH_1(-2OH_1)-R","この形"]],
+ a:"CH<sub>3</sub>–CO– または CH<sub>3</sub>–CH(OH)– の構造（R は H または炭化水素基）。黄色の沈殿はヨードホルム CHI<sub>3</sub>。",
+ e:"ヨードホルム反応。陽性の例：エタノール、2-プロパノール、2-ブタノール、アセトアルデヒド、アセトン。陰性の例：メタノール、1-プロパノール、酢酸（カルボン酸は CH<sub>3</sub>CO– をもっても陰性）。"},
+{id:10,unit:"呈色・沈殿反応",tags:["付加・置換"],type:G,lv:1,
+ L:"化合物 J に臭素水を加えると、臭素水の赤褐色がすぐに消えた。沈殿は生じなかった。",
+ q:"化合物 J がもつと推測できる結合を答えよ。また、このとき起こった反応の種類を答えよ。",
+ fig:[["推測できる構造①","=R-CH_1=CH_1-R^′","二重結合"],["推測できる構造②","=R-C_1#C_1-R^′","三重結合"]],
+ a:"炭素原子間の二重結合（C=C）または三重結合（C≡C）。付加反応が起こった。",
+ e:"不飽和結合に Br<sub>2</sub> が付加して色が消える。ベンゼン環は付加しにくいので臭素水を容易には脱色しない。フェノールなら白色沈殿（2,4,6-トリブロモフェノール）が生じる点で区別できる。"},
+{id:11,unit:"呈色・沈殿反応",tags:["付加・置換"],type:G,lv:2,
+ L:"化合物 K の水溶液に臭素水を加えると、白色の沈殿が生じた。K の水溶液に塩化鉄(Ⅲ)水溶液を加えると紫色を示した。",
+ q:"化合物 K として最も考えやすい物質名と、白色沈殿の物質名を答えよ。",
+ fig:[["K：フェノール","=Bh-OH_1","フェノール性ヒドロキシ基"],["白色沈殿：2,4,6-トリブロモフェノール","=Bv(-8OH)(-9Br)(-7Br)-2Br"]],
+ a:"K はフェノール。白色沈殿は 2,4,6-トリブロモフェノール。",
+ e:"–OH があるとベンゼン環が置換反応を起こしやすくなり、オルト位・パラ位の3か所が Br に置換される。臭素水が「脱色」なら付加（C=C）、「白色沈殿」ならフェノール、と結果の違いで判断する。"},
+{id:12,unit:"呈色・沈殿反応",tags:["検出反応"],type:G,lv:2,
+ L:"水に溶けにくい化合物 L は塩酸に溶けた。また、L にさらし粉水溶液を加えると赤紫色に呈色した。",
+ q:"化合物 L として最も考えやすい物質名と、L がもつ官能基を答えよ。",
+ fig:[["L：アニリン","=Bh-NH2_1","アミノ基"]],
+ a:"アニリン。アミノ基（–NH<sub>2</sub>）をもつ。",
+ e:"塩酸に溶ける → 塩基性（アミノ基）。さらし粉で赤紫 → アニリン。アニリンは塩化鉄(Ⅲ)では呈色しない（フェノール性 –OH ではない）。二クロム酸カリウムで酸化すると黒色のアニリンブラックになる。"},
+{id:13,unit:"呈色・沈殿反応",tags:["塩化鉄(Ⅲ)","酸の強さ"],type:M,lv:1,
+ L:"ベンゼン環をもつ化合物 M は、塩化鉄(Ⅲ)水溶液で紫色に呈色した。また、M に炭酸水素ナトリウム水溶液を加えると気体が発生した。",
+ q:"化合物 M がもつと推測できる官能基を2つ答えよ。また、これにあてはまる代表的な化合物名を1つ挙げよ。",
+ fig:[["サリチル酸","=Bv(-9C_2(=8O_2)-OH_2)-3OH_1","フェノール性ヒドロキシ基","カルボキシ基"]],
+ a:"フェノール性ヒドロキシ基とカルボキシ基。例：サリチル酸。",
+ e:"1つの化合物が複数の反応で陽性になったら、反応ごとに官能基を1つずつ割り当てる。塩化鉄(Ⅲ) → フェノール性 –OH、NaHCO<sub>3</sub> で CO<sub>2</sub> → –COOH。"},
+
+/* ---------- 還元性（銀鏡・フェーリング） ---------- */
+{id:14,unit:"還元性（銀鏡・フェーリング）",tags:["銀鏡・フェーリング"],type:G,lv:1,
+ L:"化合物 N をアンモニア性硝酸銀水溶液に加えて温めると、試験管の内壁に銀が析出した。",
+ q:"化合物 N がもつと推測できる官能基を答えよ。また、N がもつ性質を1つ答えよ。",
+ fig:[["推測できる構造","=R-C_1(=8O_1)-H_1","ホルミル基"]],
+ a:"ホルミル基（–CHO、アルデヒド基）。還元性をもつ。",
+ e:"銀鏡反応はホルミル基の還元性による。ギ酸 H–COOH やギ酸エステル H–COO–R も、H–C(=O)– の部分にホルミル基の構造を含むので陽性になる。還元性の糖（グルコース・マルトースなど）も陽性。"},
+{id:15,unit:"還元性（銀鏡・フェーリング）",tags:["銀鏡・フェーリング"],type:G,lv:1,
+ L:"化合物 O の水溶液にフェーリング液を加えて加熱すると、赤色の沈殿が生じた。",
+ q:"化合物 O がもつと推測できる官能基と、赤色沈殿の化学式を答えよ。",
+ fig:[["推測できる構造","=R-C_1(=8O_1)-H_1","ホルミル基"]],
+ a:"ホルミル基（–CHO）。赤色沈殿は Cu<sub>2</sub>O（酸化銅(Ⅰ)）。",
+ e:"フェーリング液中の Cu<sup>2+</sup> がホルミル基に還元されて Cu<sub>2</sub>O になる。ホルミル基は酸化されてカルボキシ基（の塩）になる。"},
+{id:16,unit:"還元性（銀鏡・フェーリング）",tags:["銀鏡・フェーリング","酸の強さ"],type:M,lv:1,
+ L:"分子式 CH<sub>2</sub>O<sub>2</sub> の化合物 P は、炭酸水素ナトリウム水溶液と反応して気体を発生した。また、P はアンモニア性硝酸銀水溶液から銀を析出させた。",
+ q:"化合物 P の名称と示性式を答えよ。また、P が銀鏡反応を示す理由を構造に着目して説明せよ。",
+ fig:[["P：ギ酸","=H_1-C_1(=8O_1)-OH","ホルミル基の構造"]],
+ a:"ギ酸、HCOOH。H–CO–OH と見ると、分子中にホルミル基（–CHO）の構造を含んでいるため還元性を示す。",
+ e:"NaHCO<sub>3</sub> で CO<sub>2</sub> → カルボキシ基、銀鏡陽性 → ホルミル基。この2つを同時にもてるのは、カルボン酸の中ではギ酸だけ。"},
+{id:17,unit:"還元性（銀鏡・フェーリング）",tags:["銀鏡・フェーリング","加水分解"],type:M,lv:2,
+ L:"中性で水に溶けにくい化合物 Q は、銀鏡反応を示した。Q を水酸化ナトリウム水溶液で加水分解した後に酸性にすると、カルボン酸とメタノールが得られた。",
+ q:"化合物 Q がもつ結合の名称と、Q の示性式を答えよ。",
+ fig:[["Q：ギ酸メチル（エステル）","=H_1-C_1(=8O_1)-O-CH3","ホルミル基の構造"]],
+ a:"エステル結合。Q はギ酸メチル HCOOCH<sub>3</sub>。",
+ e:"中性・水に溶けにくい・加水分解でカルボン酸とアルコール → エステル。エステルなのに銀鏡陽性 → ギ酸エステル。構造決定で「銀鏡反応を示すエステル」と出たら、まずギ酸エステルを考える。"},
+{id:18,unit:"還元性（銀鏡・フェーリング）",tags:["銀鏡・フェーリング","ヨードホルム反応"],type:M,lv:1,
+ L:"分子式 C<sub>3</sub>H<sub>6</sub>O の化合物 R は、銀鏡反応を示さなかったが、ヨードホルム反応を示した。",
+ q:"化合物 R がもつ官能基と、R の名称を答えよ。",
+ fig:[["R：アセトン","=CH3-C_1(=8O_1)-CH3","カルボニル基"]],
+ a:"カルボニル基（ケトン）。R はアセトン CH<sub>3</sub>COCH<sub>3</sub>。",
+ e:"C<sub>3</sub>H<sub>6</sub>O のカルボニル化合物はプロピオンアルデヒドとアセトン。銀鏡陰性 → ホルミル基なし → ケトン。ヨードホルム陽性 → CH<sub>3</sub>CO– をもつ。"},
+
+/* ---------- 酸化・脱水 ---------- */
+{id:19,unit:"酸化・脱水",tags:["酸化・還元"],type:G,lv:1,
+ L:"アルコール S を二クロム酸カリウムの硫酸酸性水溶液で酸化すると、銀鏡反応を示さない化合物が得られた。",
+ q:"アルコール S は第何級アルコールか。また、酸化で得られた化合物がもつ官能基を答えよ。",
+ fig:[["S：第二級アルコール","=R-CH_1(-2OH_1)-R^′","第二級"],["酸化で生じるケトン","=R-C_1(=8O_1)-R^′","カルボニル基"]],
+ a:"第二級アルコール。得られた化合物はケトン（カルボニル基）をもつ。",
+ e:"第一級アルコールなら酸化でアルデヒドになり銀鏡陽性。銀鏡陰性なので第二級でケトンができたと判断できる。例：2-プロパノール → アセトン。"},
+{id:20,unit:"酸化・脱水",tags:["酸化・還元","銀鏡・フェーリング"],type:G,lv:1,
+ L:"アルコール T を穏やかに酸化すると、銀鏡反応を示す化合物 U が得られた。U をさらに酸化すると、炭酸水素ナトリウム水溶液と反応して気体を発生する化合物 V が得られた。",
+ q:"T は第何級アルコールか。また、U と V がもつ官能基をそれぞれ答えよ。",
+ fig:[["T：第一級アルコール","=R-CH2_1-OH_1","第一級"],["U：アルデヒド","=R-C_1(=8O_1)-H_1","ホルミル基"],["V：カルボン酸","=R-C_1(=8O_1)-OH_1","カルボキシ基"]],
+ a:"T は第一級アルコール。U はホルミル基（アルデヒド）、V はカルボキシ基（カルボン酸）をもつ。",
+ e:"第一級アルコール → アルデヒド → カルボン酸 の流れ。例：エタノール → アセトアルデヒド → 酢酸。"},
+{id:21,unit:"酸化・脱水",tags:["酸化・還元"],type:G,lv:2,
+ L:"分子式 C<sub>4</sub>H<sub>10</sub>O のアルコール W は、二クロム酸カリウムの硫酸酸性水溶液ではほとんど酸化されなかった。",
+ q:"W は第何級アルコールか。理由とともに答え、W の名称を答えよ。",
+ fig:[["W：2-メチル-2-プロパノール","=CH3-C_1(-8CH3)(-2OH_1)-CH3","第三級"]],
+ a:"第三級アルコール。–OH が結合した炭素原子に H が結合していないため酸化されにくい。W は 2-メチル-2-プロパノール。",
+ e:"酸化では、–OH の H と、–OH が結合した炭素の H が取れて C=O ができる。第三級アルコールはこの炭素に H がない。"},
+{id:22,unit:"酸化・脱水",tags:["異性体"],type:G,lv:2,
+ L:"化合物 X（分子式 C<sub>4</sub>H<sub>4</sub>O<sub>4</sub>）は2つのカルボキシ基をもつ。X を加熱すると、分子内で脱水して酸無水物が生じた。X の異性体 Y は、加熱しても分子内で脱水しなかった。",
+ q:"X と Y の名称を答えよ。また、X だけが分子内で脱水できる理由を説明せよ。",
+ fig:[["X：マレイン酸（シス形）","=C(-7HOOC_1)(-1H)=C(-9COOH_2)-3H","同じ側","同じ側"],["Y：フマル酸（トランス形）","=C(-7HOOC)(-1H)=C(-9H)-3COOH"],["X が脱水した酸無水物","=!HC@0,-.6 HC@0,.6 C@1.2,-.95 O@2.05,0 C@1.2,.95 O@1.2,-1.9 O@1.2,1.9|0=1 0-2 2-3 3-4 4-1 2=5 4=6"]],
+ a:"X はマレイン酸、Y はフマル酸。マレイン酸はシス形で、2つのカルボキシ基が二重結合の同じ側にあって近いため、分子内で脱水できる。",
+ e:"C=C は回転できないので、置換基の向きが固定される。フマル酸はトランス形で –COOH が離れている。ベンゼン環のオルト位に –COOH が2つあるフタル酸も、加熱で無水フタル酸になる。"},
+
+/* ---------- 加水分解 ---------- */
+{id:23,unit:"加水分解",tags:["加水分解"],type:G,lv:1,
+ L:"中性の化合物 A と B がある。A を水酸化ナトリウム水溶液と加熱すると、カルボン酸のナトリウム塩とアルコールが得られた。B を塩酸と長時間加熱すると、カルボン酸と、アミンの塩酸塩が得られた。",
+ q:"(1) A と B がもつ結合の名称をそれぞれ答えよ。<br>(2) A で起こった反応を何というか。<br>(3) B を加水分解した後の溶液からアミンを取り出す方法を説明せよ。",
+ fig:[["A","=R-C_1(=8O_1)-O_1-R^′","エステル結合"],["B","=R-C_1(=8O_1)-NH_1-R^′","アミド結合"]],
+ a:"(1) A：エステル結合　B：アミド結合<br>(2) けん化<br>(3) 水酸化ナトリウム水溶液を加えて塩基性にし、遊離したアミンをエーテルで抽出する。",
+ e:"どちらも C(=O) のとなりで切れる。エステルは C(=O)–O、アミドは C(=O)–N。果実のような香りをもち水に溶けにくい中性の液体なら、まずエステルを考える。タンパク質のペプチド結合もアミド結合である。"},
+{id:25,unit:"加水分解",tags:["塩化鉄(Ⅲ)","加水分解"],type:M,lv:1,
+ L:"ベンゼン環をもつ化合物 b は、塩化鉄(Ⅲ)水溶液では呈色しなかったが、炭酸水素ナトリウム水溶液とは反応して気体を発生した。b を加水分解すると、塩化鉄(Ⅲ)水溶液で紫色に呈色する化合物と酢酸が得られた。",
+ q:"化合物 b がもつ官能基・結合を2つ答え、b の名称を答えよ。",
+ fig:[["b：アセチルサリチル酸","=Bv(-9C_2(=8O_2)-OH_2)-3O_1-C_1(=2O_1)-CH3","エステル結合","カルボキシ基"]],
+ a:"カルボキシ基とエステル結合。b はアセチルサリチル酸。",
+ e:"b 自体は呈色しない → フェノール性 –OH がない。加水分解後に呈色 → –OH が酢酸とエステルをつくって隠されていた。NaHCO<sub>3</sub> で CO<sub>2</sub> → –COOH が残っている。"},
+{id:26,unit:"加水分解",tags:["塩化鉄(Ⅲ)","加水分解"],type:M,lv:1,
+ L:"化合物 c は塩化鉄(Ⅲ)水溶液で紫色に呈色したが、炭酸水素ナトリウム水溶液とは反応しなかった。c を加水分解すると、サリチル酸とメタノールが得られた。",
+ q:"化合物 c がもつ官能基・結合を2つ答え、c の名称を答えよ。",
+ fig:[["c：サリチル酸メチル","=Bv(-9C_2(=8O_2)-O_2-CH3)-3OH_1","フェノール性ヒドロキシ基","エステル結合"]],
+ a:"フェノール性ヒドロキシ基とエステル結合。c はサリチル酸メチル。",
+ e:"呈色 → フェノール性 –OH が残っている。NaHCO<sub>3</sub> と反応しない → –COOH はメタノールとエステルになっている。湿布薬に使われる。"},
+{id:27,unit:"加水分解",tags:["塩化鉄(Ⅲ)","加水分解"],type:M,lv:1,
+ L:"医薬品として用いられる化合物 d は、塩化鉄(Ⅲ)水溶液で呈色した。d を加水分解すると、酢酸と、塩酸にも水酸化ナトリウム水溶液にも溶ける化合物 e が得られた。e は塩化鉄(Ⅲ)水溶液で呈色し、ベンゼン環のパラ位に2つの置換基をもつ。",
+ q:"化合物 d がもつ官能基・結合を2つ答えよ。また、d と e の名称を答えよ。",
+ fig:[["d：アセトアミノフェン","=HO_1-Bh-NH_2-C_2(=8O_2)-CH3","フェノール性 –OH","アミド結合"],["e：p-アミノフェノール","=HO-Bh-NH2"]],
+ a:"フェノール性ヒドロキシ基とアミド結合。d はアセトアミノフェン、e は p-アミノフェノール。",
+ e:"e が塩酸にも NaOH にも溶ける → アミノ基（塩基）とフェノール性 –OH（酸）の両方をもつ。加水分解で酢酸が出る → アミノ基が酢酸とアミドをつくっていた。"},
+{id:28,unit:"加水分解",tags:["加水分解"],type:G,lv:1,
+ L:"動植物の体内に含まれる物質 f を水酸化ナトリウム水溶液と加熱すると、高級脂肪酸のナトリウム塩と、3つのヒドロキシ基をもつアルコールが得られた。",
+ q:"物質 f は何か。また、f がもつ結合の名称と、得られたアルコールの名称を答えよ。",
+ fig:[["f：油脂（R¹〜R³ は炭化水素基）","=CH2(-O_1-C_1(=8O_1)-Ra)--2CH(-O_2-C_2(=8O_2)-Rb)--2CH2-O_3-C_3(=8O_3)-Rc","エステル結合","",""],["グリセリン","=CH2(-2OH)-CH(-2OH)-CH2-2OH"]],
+ a:"f は油脂。エステル結合をもつ。得られたアルコールはグリセリン。",
+ e:"油脂はグリセリンと高級脂肪酸のエステル。けん化で得られる脂肪酸ナトリウムがセッケン。"},
+
+/* ---------- 付加・不飽和 ---------- */
+{id:29,unit:"付加・不飽和",tags:["付加・置換","異性体"],type:G,lv:2,
+ L:"分子式 C<sub>6</sub>H<sub>12</sub> の化合物 g は、臭素水を脱色しなかった。",
+ q:"化合物 g はどのような構造をもつと推測できるか。名称の例を1つ挙げて答えよ。",
+ fig:[["シクロヘキサン（二重結合なし）","=!CH2@0,-1.4 CH2@1.25,-.7 CH2@1.25,.7 CH2@0,1.4 H2C@-1.25,.7 H2C@-1.25,-.7|0-1 1-2 2-3 3-4 4-5 5-0"]],
+ a:"二重結合をもたず、環構造をもつ（シクロアルカン）。例：シクロヘキサン。",
+ e:"C<sub>n</sub>H<sub>2n</sub> は「二重結合1つ」か「環1つ」。臭素水を脱色しない → 二重結合がない → 環。不飽和度 ＝（2×6＋2－12）÷2 ＝ 1。"},
+{id:30,unit:"付加・不飽和",tags:["付加・置換"],type:G,lv:2,
+ L:"鎖式炭化水素 h 1 mol に、ニッケルを触媒として水素を付加させると、水素 2 mol が反応した。",
+ q:"化合物 h がもつと推測できる結合を2通り答えよ。",
+ fig:[["C=C を2つ（例：1,3-ブタジエン）","=CH2_1=CH_1-CH_2=CH2_2","二重結合","二重結合"],["C≡C を1つ（例：プロピン）","=CH3-C_1#C_1-H","三重結合"]],
+ a:"二重結合（C=C）を2つ、または三重結合（C≡C）を1つもつ。",
+ e:"二重結合1つに H<sub>2</sub> 1分子、三重結合1つに H<sub>2</sub> 2分子が付加する。付加した H<sub>2</sub> の物質量から不飽和結合の数がわかる。鎖式と書かれているので環は考えなくてよい。"},
+{id:31,unit:"付加・不飽和",tags:["付加・置換","異性体"],type:C,lv:2,
+ L:"分子式 C<sub>4</sub>H<sub>8</sub> の化合物 i は臭素水を脱色し、シス・トランス異性体が存在する。",
+ q:"化合物 i の名称と、i がもつ結合を答えよ。",
+ fig:[["i：2-ブテン（シス形）","=C_1(-7H3C)(-1H)=C_1(-9CH3)-3H","二重結合"],["i：2-ブテン（トランス形）","=C_1(-7H3C)(-1H)=C_1(-9H)-3CH3","二重結合"]],
+ a:"2-ブテン。炭素原子間の二重結合をもつ。",
+ e:"C<sub>4</sub>H<sub>8</sub> のアルケンは 1-ブテン・2-ブテン・2-メチルプロペン。二重結合の両端の炭素にそれぞれ異なる基がつくのは 2-ブテンだけなので、シス・トランス異性体があるのは 2-ブテン。"},
+{id:32,unit:"付加・不飽和",tags:["付加・置換"],type:N,lv:1,
+ L:"化合物 j は分子式 C<sub>6</sub>H<sub>6</sub> で、炭素原子間の結合の長さはすべて等しい。j は臭素水を加えただけでは脱色しないが、鉄を触媒として臭素と反応させると、臭素原子を1つもつ化合物と臭化水素が生じた。",
+ q:"化合物 j の名称と、臭素との反応の種類を答えよ。また、j がこの種類の反応を起こしやすい理由を説明せよ。",
+ fig:[["j：ベンゼン（電子が環全体に広がる）","=Bv"],["生じたブロモベンゼン","=Bh-Br"]],
+ a:"ベンゼン。置換反応。π 電子が環全体に広がって安定な構造をとっており、置換反応ならその安定な環構造を保ったまま反応できるため。",
+ e:"臭化水素が出る → H が Br に置き換わった（置換）。付加なら HBr は出ない。"},
+{id:33,unit:"付加・不飽和",tags:["付加・置換"],type:C,lv:2,
+ L:"炭化カルシウムに水を加えて発生させた気体 k に、触媒を用いて水を付加させると、不安定な化合物を経て、銀鏡反応を示す化合物 l が得られた。",
+ q:"気体 k と化合物 l の名称を答えよ。また、l がもつ官能基を答えよ。",
+ fig:[["k：アセチレン","=H-C#C-H"],["途中の不安定な化合物","=CH2=CH-OH"],["l：アセトアルデヒド","=CH3-C_1(=8O_1)-H_1","ホルミル基"]],
+ a:"k はアセチレン、l はアセトアルデヒド。l はホルミル基をもつ。",
+ e:"CH≡CH ＋ H<sub>2</sub>O → [CH<sub>2</sub>=CH–OH]（ビニルアルコール、不安定）→ CH<sub>3</sub>CHO。"},
+
+/* ---------- 抽出・分離 ---------- */
+{id:34,unit:"抽出・分離",tags:["分離・抽出","酸の強さ"],type:G,lv:1,
+ L:"安息香酸・フェノール・アニリン・トルエンを含むエーテル溶液に、次の水溶液を順に加えて抽出した。<br>① 塩酸　② 炭酸水素ナトリウム水溶液　③ 水酸化ナトリウム水溶液",
+ q:"(1) ①〜③でそれぞれ水層に移る化合物と、最後までエーテル層に残る化合物を答えよ。<br>(2) 水層に移った化合物が水に溶けるようになった理由を説明せよ。<br>(3) ②と③の順番を逆にするとどうなるか説明せよ。<br>(4) ③の水層からフェノールを取り出す方法を1つ答えよ。",
+ fig:[["①アニリン","=Bh-NH2_1","塩酸で塩になる"],["②安息香酸","=Bh-C_1(=8O_1)-OH_1","NaHCO₃ で塩になる"],["③フェノール","=Bh-OH_1","NaOH で塩になる"],["残る：トルエン","=Bh-CH3"]],
+ a:"(1) ①アニリン　②安息香酸　③フェノール　残る：トルエン<br>(2) 酸や塩基と反応して塩（イオン）になったから。<br>(3) 水酸化ナトリウム水溶液を先に加えると、安息香酸とフェノールの両方が水層に移り、分離できなくなる。<br>(4) 二酸化炭素を十分に通じてからエーテルで抽出する（塩酸を加えて酸性にしてもよい）。",
+ e:"①はアミノ基（塩基性）、②はカルボキシ基（炭酸より強い酸）、③はフェノール性ヒドロキシ基（炭酸より弱い酸）を見分ける操作になっている。中性のトルエンは塩をつくらない。"},
+
+/* ---------- 異性体・立体 ---------- */
+{id:37,unit:"異性体・立体",tags:["異性体"],type:G,lv:1,
+ L:"化合物 o の水溶液は、偏光の振動面を回転させる性質（旋光性）を示した。o には、性質がよく似ているが旋光性が逆向きの異性体が存在する。",
+ q:"化合物 o がもつと推測できる構造上の特徴を答え、この異性体を何というか答えよ。",
+ fig:[["推測できる構造（R¹〜R⁴ はすべて異なる）","=Rd-C^*_1(-8Ra)(-2Rc)-Rb","不斉炭素原子"]],
+ a:"不斉炭素原子をもつ。この異性体を鏡像異性体（光学異性体）という。",
+ e:"鏡像異性体どうしは融点・沸点などが同じで、旋光性や生体内での働きが異なる。不斉炭素が n 個なら立体異性体は最大 2<sup>n</sup> 個。"},
+{id:38,unit:"異性体・立体",tags:["異性体","ヨードホルム反応","金属Na"],type:C,lv:1,
+ L:"分子式 C<sub>4</sub>H<sub>10</sub>O の化合物 p は金属ナトリウムと反応して水素を発生した。また、p はヨードホルム反応を示し、不斉炭素原子をもつ。",
+ q:"化合物 p の名称と、p がもつ官能基を答えよ。",
+ fig:[["p：2-ブタノール（C* は不斉炭素）","=CH3_1-C^*H_1(-2OH_1)-CH2-CH3","ヨードホルム陽性"]],
+ a:"2-ブタノール。ヒドロキシ基（第二級アルコール）をもつ。",
+ e:"Na と反応 → アルコール（C<sub>4</sub>H<sub>10</sub>O のアルコールは4種）。ヨードホルム陽性 → CH<sub>3</sub>CH(OH)– をもつのは 2-ブタノールだけ。"},
+{id:39,unit:"異性体・立体",tags:["塩化鉄(Ⅲ)","金属Na"],type:C,lv:2,
+ L:"分子式 C<sub>7</sub>H<sub>8</sub>O でベンゼン環をもつ化合物 q は、金属ナトリウムと反応して水素を発生したが、塩化鉄(Ⅲ)水溶液では呈色しなかった。",
+ q:"化合物 q の名称と、q がもつ官能基を答えよ。",
+ fig:[["q：ベンジルアルコール","=Bh-CH2-OH_1","アルコール性ヒドロキシ基"]],
+ a:"ベンジルアルコール。アルコール性ヒドロキシ基をもつ。",
+ e:"C<sub>7</sub>H<sub>8</sub>O の芳香族化合物は、クレゾール（o・m・p）、ベンジルアルコール、アニソール（C<sub>6</sub>H<sub>5</sub>OCH<sub>3</sub>）。Na と反応 → アニソールではない。呈色しない → クレゾールではない。"},
+
+/* ---------- 糖 ---------- */
+{id:40,unit:"糖",tags:["銀鏡・フェーリング"],type:N,lv:1,
+ L:"グルコースは水溶液中では大部分が環状構造で存在しているが、水溶液はフェーリング液を還元する。",
+ q:"グルコースの水溶液がフェーリング液を還元する理由を、官能基に着目して説明せよ。",
+ fig:[["グルコース（環状構造、α 形）","=%pddud"],["グルコース（鎖状構造）","=H_1-C_1(=8O_1)-CH(-2OH)-CH(-2OH)-CH(-2OH)-CH(-2OH)-CH2-2OH","ホルミル基"]],
+ a:"水溶液中で環状構造の一部が開いて鎖状構造になり、ホルミル基を生じるため。",
+ e:"環状構造（α 形・β 形）と鎖状構造が平衡状態にあり、常に一部が鎖状になっている。単糖はすべて還元性をもつ。"},
+{id:41,unit:"糖",tags:["銀鏡・フェーリング","加水分解"],type:C,lv:1,
+ L:"二糖 r の水溶液はフェーリング液を還元しなかった。r を希硫酸で加水分解した溶液はフェーリング液を還元し、グルコースとフルクトースが等しい物質量で含まれていた。",
+ q:"二糖 r の名称を答えよ。また、r が還元性を示さない理由を説明せよ。",
+ fig:[["r：スクロース（還元性を示す部分どうしで結合）","=%pDdud/fUudM"]],
+ a:"スクロース。グルコースとフルクトースが、それぞれ還元性を示す部分どうしで結合しているため、開環して鎖状構造になれないから。",
+ e:"加水分解で得られる転化糖は単糖の混合物なので還元性を示す。マルトースやラクトースは還元性を示す部分が残るので、加水分解しなくても還元性がある。"},
+{id:42,unit:"糖",tags:["検出反応"],type:N,lv:2,
+ L:"多糖 s の水溶液にヨウ素溶液を加えると青紫色になった。一方、同じくグルコースからなる多糖 t ではこの呈色が見られなかった。",
+ q:"多糖 s と t の名称を答え、呈色の違いを構造に着目して説明せよ。",
+ fig:[["s：デンプン（α-グルコース、らせん構造）","=[%pDduD]"],["t：セルロース（β-グルコース、直線状）","=[%pUduD]"]],
+ a:"s はデンプン、t はセルロース。デンプンはらせん構造をもち、その中にヨウ素が入り込んで呈色するが、セルロースは直線状の構造でらせん構造をもたないため呈色しない。",
+ e:"デンプンは α-グルコース、セルロースは β-グルコースからなる。どちらも還元性はほとんど示さない。"},
+
+/* ---------- アミノ酸・タンパク質 ---------- */
+{id:43,unit:"アミノ酸・タンパク質",tags:["検出反応"],type:G,lv:1,
+ L:"あるタンパク質の水溶液について、次の実験をした。<br>実験1：ニンヒドリン溶液を加えて温めると、赤紫〜青紫色になった。<br>実験2：水酸化ナトリウム水溶液と少量の硫酸銅(Ⅱ)水溶液を加えると、赤紫色になった。<br>実験3：濃硝酸を加えて加熱すると黄色になり、冷却後にアンモニア水を加えると橙黄色になった。<br>実験4：水酸化ナトリウムを加えて加熱した後、酢酸鉛(Ⅱ)水溶液を加えると、黒色の沈殿が生じた。",
+ q:"(1) 実験1〜4から、このタンパク質がもつとわかる官能基・結合・構造・元素をそれぞれ答えよ。<br>(2) 実験2・3の反応の名称を答えよ。<br>(3) 実験2の反応が、アミノ酸やジペプチドでは起こらない理由を説明せよ。",
+ fig:[["ペプチド結合（2つ以上でビウレット反応）","=*-C_1(=8O_1)-NH_1-CH(-2R)-C_2(=8O_2)-NH_2-*","ペプチド結合","ペプチド結合"]],
+ a:"(1) 実験1：アミノ基　実験2：2つ以上のペプチド結合　実験3：ベンゼン環　実験4：硫黄<br>(2) 実験2：ビウレット反応　実験3：キサントプロテイン反応<br>(3) ビウレット反応は、2つ以上のペプチド結合が銅(Ⅱ)イオンと錯イオンをつくって呈色するもので、アミノ酸にはペプチド結合がなく、ジペプチドには1つしかないから。",
+ e:"実験3はベンゼン環のニトロ化で、チロシンなどを含むと陽性。実験4の黒色沈殿は PbS で、システインなど硫黄を含むアミノ酸を含むと陽性。窒素は、水酸化ナトリウムと加熱してアンモニアが発生することで確かめる。"},
+{id:47,unit:"アミノ酸・タンパク質",tags:["等電点・イオン交換"],type:G,lv:1,
+ L:"化合物 y は、塩酸とも水酸化ナトリウム水溶液とも反応して塩をつくる。また、y の結晶は融点が高く、水によく溶ける。",
+ q:"化合物 y がもつと推測できる官能基を2つ答えよ。また、y の結晶の融点が高い理由を説明せよ。",
+ fig:[["y：α-アミノ酸（双性イオン）","=H3N^+_1-CH(-2R)-C_2(=8O_2)-O^−_2","アミノ基","カルボキシ基"]],
+ a:"アミノ基とカルボキシ基（y はアミノ酸）。結晶中では双性イオンとして存在し、イオンどうしが静電気的な引力で強く結びついているため。",
+ e:"酸とも塩基とも反応 → 塩基性の基（–NH<sub>2</sub>）と酸性の基（–COOH）の両方をもつ。"},
+{id:48,unit:"アミノ酸・タンパク質",tags:["等電点・イオン交換"],type:N,lv:1,
+ L:"アミノ酸 z の等電点は 9.7 である。",
+ q:"アミノ酸 z の分子に含まれる官能基の特徴を推測せよ。また、pH 6.0 の水溶液中で z は主にどのようなイオンとして存在するか答えよ。",
+ fig:[["z の例：リシン","=H2N_1-CH2-CH2-CH2-CH2-CH(-2NH2_2)-C(=8O)-OH","塩基性","塩基性"]],
+ a:"アミノ基を2つもつ塩基性アミノ酸（例：リシン）と推測できる。pH 6.0 は等電点より小さいので、主に陽イオンとして存在する。",
+ e:"中性アミノ酸の等電点は約6、酸性アミノ酸（–COOH が2つ、例：グルタミン酸 3.2）は小さく、塩基性アミノ酸は大きい。pH ＜ 等電点 → 陽イオン、pH ＞ 等電点 → 陰イオン。"},
+{id:49,unit:"アミノ酸・タンパク質",tags:["等電点・イオン交換"],type:N,lv:2,
+ L:"pH 6.0 に調整したアミノ酸 α と β の混合水溶液を、スルホ基をもつ陽イオン交換樹脂に通すと、β だけが樹脂に吸着された。α の等電点は 3.2 である。",
+ q:"アミノ酸 α と β のうち、塩基性アミノ酸と推測できるのはどちらか。理由とともに答えよ。",
+ fig:[["陽イオン交換樹脂（部分構造）","=*-CH2-CH(-2Bv-2SO3^−_1)-*","陽イオンを吸着"]],
+ a:"β。陽イオン交換樹脂は陽イオンを吸着する。pH 6.0 で陽イオンとして存在するのは等電点が 6.0 より大きいアミノ酸なので、β は塩基性アミノ酸と考えられる。",
+ e:"α は等電点 3.2 ＜ pH 6.0 なので陰イオンになり、吸着されずに流れ出る（α はグルタミン酸のような酸性アミノ酸）。"},
+{id:50,unit:"アミノ酸・タンパク質",tags:["酵素・触媒"],type:N,lv:1,
+ L:"ある酵素の反応速度を温度を変えて測定すると、40 ℃付近で最大になり、それより高い温度では急激に小さくなった。高温で処理した酵素は、温度を下げても働きが戻らなかった。",
+ q:"この酵素の主成分は何と推測できるか。また、高温で働きを失った理由を説明せよ。",
+ fig:[["酵素","[[タンパク質|立体構造が重要]]"]],
+ a:"タンパク質。高温によってタンパク質が変性し、立体構造が壊れて触媒としての働きを失ったため。",
+ e:"反応速度が最大になる温度を最適温度という。同じ理由で最適 pH もある（ペプシン 約2、トリプシン 約8）。"},
+
+/* ---------- 高分子 ---------- */
+{id:51,unit:"高分子",tags:["重合","加水分解"],type:G,lv:1,
+ L:"合成繊維 A を加水分解すると、アジピン酸とヘキサメチレンジアミンが得られた。合成樹脂 B を加水分解すると、テレフタル酸とエチレングリコールが得られた。",
+ q:"(1) A と B の名称と、それぞれがもつ結合の名称を答えよ。<br>(2) A と B が生じる重合の種類を答えよ。<br>(3) A の繊維が強い理由を、分子間にはたらく力に着目して説明せよ。",
+ fig:[["A：ナイロン66","=[*-NH-Q6-NH_1-C_1(=8O_1)-Q4-C(=8O)-*","アミド結合"],["B：ポリエチレンテレフタラート","=[*-O-CH2-CH2-O_1-C_1(=8O_1)-Bh-C(=8O)-*","エステル結合"]],
+ a:"(1) A：ナイロン66、アミド結合　B：ポリエチレンテレフタラート、エステル結合<br>(2) どちらも縮合重合<br>(3) 分子鎖の間で、アミド結合の N–H と C=O が多数の水素結合をつくり、分子どうしが強く引き合うから。",
+ e:"加水分解の生成物を見て、結合を逆算する。–COOH と –NH<sub>2</sub> ならアミド、–COOH と –OH ならエステル。ナイロン6は ε-カプロラクタムの開環重合でつくる。"},
+{id:53,unit:"高分子",tags:["重合","加水分解"],type:N,lv:2,
+ L:"高分子 C は微生物によって分解される。C を加水分解すると、分子中にヒドロキシ基とカルボキシ基をもつ化合物だけが得られ、この化合物は乳酸菌による発酵でも得られる。",
+ q:"高分子 C の名称と、C がもつ結合を答えよ。また、C が微生物によって分解されやすい理由を説明せよ。",
+ fig:[["C：ポリ乳酸","=[*-O-CH(-2CH3)-C_1(=8O_1)-*","次の O とエステル結合"]],
+ a:"ポリ乳酸。エステル結合をもつ。エステル結合は加水分解されやすいため。",
+ e:"乳酸の –OH と –COOH が縮合重合してできるポリエステル。乳酸は乳酸発酵で得られる。"},
+{id:54,unit:"高分子",tags:["重合"],type:N,lv:2,
+ L:"合成樹脂 D は、加熱しても軟らかくならず、さらに硬くなった。",
+ q:"合成樹脂 D の分子はどのような構造をもつと推測できるか。また、D のような樹脂を何というか答えよ。",
+ fig:[["熱硬化性樹脂の例：フェノール樹脂（部分構造）。3か所でつながり、立体網目構造になる","=Bv(-8OH)(-9CH2-*)(-7H2C-4*)-2CH2-*"]],
+ a:"立体網目構造をもつ。熱硬化性樹脂という。",
+ e:"鎖状構造の樹脂は加熱すると軟らかくなる（熱可塑性樹脂）。例：熱硬化性 → フェノール樹脂・尿素樹脂、熱可塑性 → ポリエチレン・PET。"},
+{id:55,unit:"高分子",tags:["等電点・イオン交換"],type:N,lv:2,
+ L:"樹脂 E を詰めた管に塩化ナトリウム水溶液を通すと、流出液は酸性を示した。",
+ q:"樹脂 E がもつと推測できる官能基を答え、流出液が酸性になった理由を説明せよ。",
+ fig:[["E：陽イオン交換樹脂（部分構造）","=*-CH2-CH(-2Bv-2SO3H_1)-*","スルホ基"]],
+ a:"スルホ基（–SO<sub>3</sub>H）。樹脂のスルホ基の H<sup>+</sup> が水溶液中の Na<sup>+</sup> と交換されて流れ出し、塩酸ができたため。",
+ e:"陽イオン交換樹脂。流出液が塩基性なら陰イオン交換樹脂（–N<sup>+</sup>(CH<sub>3</sub>)<sub>3</sub>OH<sup>－</sup>）で、Cl<sup>－</sup> と OH<sup>－</sup> が交換されて NaOH ができる。"},
+
+/* ---------- 構造の推定（総合） ---------- */
+{id:56,unit:"構造の推定（総合）",tags:["銀鏡・フェーリング","ヨードホルム反応","加水分解"],type:C,lv:2,
+ L:"分子式 C<sub>4</sub>H<sub>8</sub>O<sub>2</sub> のエステル F を加水分解すると、カルボン酸 G とアルコール H が得られた。G は銀鏡反応を示し、H はヨードホルム反応を示した。",
+ q:"G、H、F の名称を答えよ。",
+ fig:[["F：ギ酸イソプロピル","=H_1-C_1(=8O_1)-O-CH_2(-2CH3_2)-CH3_2","ギ酸の部分","2-プロパノールの部分"],["G：ギ酸","=H-C(=8O)-OH"],["H：2-プロパノール","=CH3-CH(-2OH)-CH3"]],
+ a:"G はギ酸、H は 2-プロパノール、F はギ酸イソプロピル（HCOOCH(CH<sub>3</sub>)<sub>2</sub>）。",
+ e:"銀鏡陽性のカルボン酸 → ギ酸（C1）。残りのアルコールは C3 で、ヨードホルム陽性 → CH<sub>3</sub>CH(OH)– をもつ 2-プロパノール。"},
+{id:57,unit:"構造の推定（総合）",tags:["酸化・還元","加水分解"],type:C,lv:2,
+ L:"分子式 C<sub>5</sub>H<sub>10</sub>O<sub>2</sub> のエステル I を加水分解すると、酢酸とアルコール J が得られた。J を酸化すると、銀鏡反応を示さない化合物が得られた。",
+ q:"アルコール J とエステル I の名称を答えよ。",
+ fig:[["I：酢酸イソプロピル","=CH3-C_1(=8O_1)-O_1-CH_2(-2CH3_2)-CH3_2","エステル結合","第二級アルコールの部分"],["J：2-プロパノール","=CH3-CH(-2OH)-CH3"]],
+ a:"J は 2-プロパノール、I は酢酸イソプロピル（CH<sub>3</sub>COOCH(CH<sub>3</sub>)<sub>2</sub>）。",
+ e:"C<sub>5</sub> から酢酸の C<sub>2</sub> を引くと、アルコールは C<sub>3</sub>（1-プロパノールか 2-プロパノール）。酸化して銀鏡陰性 → ケトンができた → 第二級アルコール → 2-プロパノール。"},
+{id:58,unit:"構造の推定（総合）",tags:["銀鏡・フェーリング","塩化鉄(Ⅲ)"],type:M,lv:2,
+ L:"香料に使われる化合物 K は、ベンゼン環に3つの置換基をもつ。K はアンモニア性硝酸銀水溶液から銀を析出させ、塩化鉄(Ⅲ)水溶液で紫色に呈色したが、炭酸水素ナトリウム水溶液とは反応しなかった。",
+ q:"化合物 K がもつと推測できる官能基を2つ答えよ。",
+ fig:[["K の例：バニリン","=Bv(-8C_1(=4O_1)-H_1)(-3O-CH3)-2OH_2","ホルミル基","フェノール性ヒドロキシ基"]],
+ a:"ホルミル基とフェノール性ヒドロキシ基。",
+ e:"バニラの香りの成分バニリンは、3つ目の置換基としてメトキシ基（–OCH<sub>3</sub>、エーテル結合）をもつ。NaHCO<sub>3</sub> と反応しないので –COOH はない。"},
+{id:59,unit:"構造の推定（総合）",tags:["酸化・還元","塩化鉄(Ⅲ)"],type:M,lv:2,
+ L:"ハッカの香りの成分である化合物 L は、ベンゼン環をもたず、環状構造に1つのヒドロキシ基をもつ。L を酸化するとケトンが得られた。",
+ q:"化合物 L は第何級アルコールか答えよ。また、L は塩化鉄(Ⅲ)水溶液で呈色するか、理由とともに答えよ。",
+ fig:[["L：メントール","=!CH@0,-1.4 CH2@1.25,-.7 CH_1@1.25,.7 CH@0,1.4 H2C@-1.25,.7 H2C@-1.25,-.7 CH3@0,-2.35 OH_1@2.55,.7 CH@0,2.4 CH3@1.35,2.4 H3C@-1.35,2.4|0-1 1-2 2-3 3-4 4-5 5-0 0-6 2-7 3-8 8-9 8-10","第二級アルコール"]],
+ a:"第二級アルコール。呈色しない。L のヒドロキシ基はベンゼン環に直接結合しておらず、フェノール性ヒドロキシ基ではないため。",
+ e:"化合物はメントール。知らない分子でも、酸化生成物から級数を、–OH のついた環の種類から塩化鉄(Ⅲ)の結果を推理できる。"},
+{id:60,unit:"構造の推定（総合）",tags:["加水分解","構造式の読み方"],type:M,lv:3,
+ L:"抗生物質 M は、分子内の4員環の中に C=O と N が隣り合った構造をもつ。M を加水分解するとこの環が開き、環の中に新たにカルボキシ基とアミノ基（–NH–）が生じて、抗菌作用を失った。",
+ q:"M の4員環に含まれていた結合の名称を答えよ。また、M の名称の例を1つ挙げよ。",
+ fig:[["β-ラクタム環（R¹〜R³ はほかの部分）","=!HC@-.7,-.65 CH@.7,-.65 N_1@.7,.65 C_1@-.7,.65 O_1@-1.75,1.2 Ra@-2.1,-1.45 Rb@2.1,-1.45 Rc@1.95,1.4|0-1 1-2 2-3 3-0 3=4 0-5 1-6 2-7","環状アミド結合"]],
+ a:"アミド結合（環状のアミド＝ラクタム）。例：ペニシリン。",
+ e:"加水分解でカルボン酸とアミンの部分が生じる → アミド結合。環の中にあるアミドをラクタムという。ペニシリンはフレミングがアオカビから発見した。"},
+/* ===== 改定で追加（No.61〜78） ===== */
+/* ---------- 油脂・セッケン ---------- */
+{id:61,unit:"油脂・セッケン",tags:["加水分解","計算"],type:K,lv:2,
+ L:"1種類の飽和脂肪酸 R–COOH だけからなる油脂 A 8.90 g を完全にけん化するのに、水酸化ナトリウム 1.20 g が必要だった。（H＝1.0、C＝12、O＝16、NaOH の式量40）",
+ q:"(1) 油脂 A の分子量を求めよ。<br>(2) 脂肪酸の分子量を求め、示性式を答えよ。",
+ fig:[["油脂 A","=CH2(-O_1-C_1(=8O_1)-C17H35)--2CH(-O_2-C_2(=8O_2)-C17H35)--2CH2-O_3-C_3(=8O_3)-C17H35","エステル結合","",""],["ステアリン酸","=CH3-Q16-C(=8O)-OH"]],
+ a:"(1) 890<br>(2) 分子量284、C<sub>17</sub>H<sub>35</sub>COOH（ステアリン酸）",
+ e:"(1) 油脂 1 mol のけん化には NaOH が 3 mol 必要。NaOH は 0.0300 mol なので、油脂は 0.0100 mol。8.90÷0.0100＝890。(2) 油脂＝グリセリン（92）＋脂肪酸×3−水（18）×3 より、脂肪酸は (890−92＋54)÷3＝284。飽和脂肪酸 C<sub>n</sub>H<sub>2n</sub>O<sub>2</sub> では 14n＋32＝284 より n＝18。"},
+{id:62,unit:"油脂・セッケン",tags:["付加・置換","計算"],type:K,lv:2,
+ L:"1種類の脂肪酸だけからなる油脂 B（分子量878）がある。ニッケルを触媒として、B 4.39 g に水素を完全に付加させると、0 ℃、1.013×10<sup>5</sup> Pa で 672 mL の水素が反応した。",
+ q:"(1) 油脂 B 1分子に含まれる C=C 結合の数を求めよ。<br>(2) B を構成する脂肪酸1分子に含まれる C=C 結合の数を答えよ。<br>(3) 水素を付加させると、B の状態はどのように変化するか。理由とともに説明せよ。",
+ fig:[["リノール酸（C=C の2か所に水素が付加）","=C_1(-8H)(-1R4-4H3C)=C_1(-8H)-3CH2-9C_2(-8H)=C_2(-8H)-3Q7-COOH","",""]],
+ a:"(1) 6個<br>(2) 2個<br>(3) 液体から固体に変わる。C=C 結合が減って分子の形がまっすぐになり、分子どうしが密に並びやすくなって分子間力が強くはたらき、融点が高くなるため。",
+ e:"(1) B は 4.39÷878＝0.00500 mol、水素は 0.672÷22.4＝0.0300 mol。比は1：6。(2) 6÷3＝2。脂肪酸は (878−92＋54)÷3＝280 でリノール酸 C<sub>17</sub>H<sub>31</sub>COOH。(3) こうして固めた油を硬化油といい、マーガリンやセッケンの原料になる。天然の不飽和脂肪酸の C=C はシス形で、分子が折れ曲がっている。"},
+{id:63,unit:"油脂・セッケン",tags:["酸の強さ"],type:R,lv:1,
+ L:"セッケン（高級脂肪酸のナトリウム塩）の水溶液は弱い塩基性を示し、硬水中では泡立ちが悪い。一方、アルキルベンゼンスルホン酸ナトリウムの水溶液は中性で、硬水中でも泡立つ。",
+ q:"(1) セッケンの水溶液が塩基性を示す理由を説明せよ。<br>(2) セッケンが硬水中で泡立ちにくい理由を説明せよ。<br>(3) アルキルベンゼンスルホン酸ナトリウムの水溶液が中性である理由を説明せよ。",
+ fig:[["セッケン","=R_1-C_2(=8O_2)-O^−_2 Na^+_2","疎水基","親水基"],["合成洗剤","=R_1-Bh_1-SO3^−_2 Na^+_2","疎水基","親水基"]],
+ a:"(1) セッケンは弱酸と強塩基の塩なので、脂肪酸イオンが加水分解して OH<sup>−</sup> を生じるから。<br>(2) 硬水に多く含まれる Ca<sup>2+</sup> や Mg<sup>2+</sup> と脂肪酸イオンが、水に溶けにくい塩をつくって沈殿するから。<br>(3) 強酸のスルホン酸と強塩基の塩なので、加水分解しないから。",
+ e:"RCOO<sup>−</sup>＋H<sub>2</sub>O⇄RCOOH＋OH<sup>−</sup>。塩基性のため、絹や羊毛などの動物繊維の洗濯には、セッケンより中性洗剤が向いている。セッケンの水溶液に塩酸を加えると、脂肪酸が遊離して白く濁る。"},
+{id:64,unit:"油脂・セッケン",tags:["分子の構造"],type:R,lv:1,
+ L:"セッケン水は、水だけでは落ちない油汚れを落とすことができる。",
+ q:"(1) セッケンの脂肪酸イオンが水中でつくるミセルの構造を、「疎水基」「親水基」という語を用いて説明せよ。<br>(2) 油汚れが水中に分散するしくみを説明せよ。また、この作用を何というか。",
+ fig:[["脂肪酸イオン（例：ステアリン酸イオン）","=CH3_1-Q16_1-C_2(=8O_2)-O^−_2","疎水基（油になじむ）","親水基"]],
+ a:"(1) 疎水基を内側に、親水基を外側に向けて多数集まった球状の構造（コロイド粒子）。<br>(2) 疎水基が油汚れになじんで取り囲み、親水基を外側に向けた微粒子となって、水中に分散する。乳化作用という。",
+ e:"セッケンのように親水基と疎水基をもち、水の表面張力を小さくする物質を界面活性剤という。表面張力が小さくなると、水が繊維のすき間にしみ込みやすくなる。ミセルができるのは、一定の濃度（臨界ミセル濃度）以上のとき。"},
+/* ---------- 核酸 ---------- */
+{id:65,unit:"核酸",tags:["構造の比較"],type:N,lv:1,
+ L:"核酸 A と B がある。どちらもヌクレオチドが縮合重合した高分子である。A を構成する糖はデオキシリボース、B を構成する糖はリボースである。",
+ q:"(1) A と B の名称を答えよ。<br>(2) A と B で異なる塩基を、それぞれ名称で答えよ。<br>(3) A と B の構造のちがいを、分子鎖の数に着目して説明せよ。<br>(4) 核酸のヌクレオチドを構成する3つの成分を答えよ。",
+ fig:[["ヌクレオチド（DNA の例。RNA は2位の下側が –OH）","=!O_2@0,-1.2 C_2@1.6,0 C_2@.95,1.2 C_2@-.95,1.2 C_2@-1.6,0 CH2_2@-1.6,-1 O_1@-2.75,-1 P_1@-3.8,-1 O_1@-3.8,-1.95 HO_1@-4.9,-1 OH_1@-3.8,-.05 塩基_3@2.95,-.6 H_2@1.6,.95 H_2@.95,.25 H_2@.95,2.15 H_2@-.95,.25 OH_2@-.95,2.15 H_2@-1.6,.95|0-1 1-2 2-3 3-4 4-0 4-5 5-6 6-7 7=8 7-9 7-10 1-11 1-12 2-13 2-14 3-15 3-16 4-17","リン酸","五炭糖（デオキシリボース）","4種類"]],
+ a:"(1) A：DNA（デオキシリボ核酸）　B：RNA（リボ核酸）<br>(2) A：チミン　B：ウラシル<br>(3) A は2本の鎖が塩基どうしの水素結合で結びついた二重らせん構造をとり、B はふつう1本の鎖である。<br>(4) リン酸、五炭糖、窒素を含む塩基。",
+ e:"共通の塩基はアデニン・グアニン・シトシン。ヌクレオチドどうしは、糖の –OH とリン酸の間で脱水縮合してつながる。DNA は遺伝情報を保存し、RNA はタンパク質の合成に関わる。"},
+{id:66,unit:"核酸",tags:["水素結合","計算"],type:R,lv:2,
+ L:"ある DNA の塩基の数の割合を調べると、アデニンが全体の 30% だった。DNA の水溶液を加熱すると、2本の鎖がほどけて1本ずつに分かれる。",
+ q:"(1) チミン・グアニン・シトシンの割合を求めよ。<br>(2) グアニンとシトシンの割合が大きい DNA ほど、2本の鎖がほどける温度が高い。その理由を説明せよ。",
+ fig:[["アデニン（左）とチミン（右）：水素結合2本","=!N@1.3,0 C@.65,-1.13 C@-.65,-1.13 C@-1.3,0 N@-.65,1.13 CH@.65,1.13 N@-1.52,-2.09 HC@-2.71,-1.56 N@-2.57,-.27 糖@-3.4,.55 HN@1.25,-2.17 H@2.2,-2.17 N@3.7,0 H@2.75,0 C@4.35,-1.13 C@5.65,-1.13 CH@6.3,0 N@5.65,1.13 C@4.35,1.13 O@3.75,-2.17 O@3.75,2.17 CH3@6.25,-2.17 糖@6.25,2.17|0=1 1-2 2=3 3-4 4=5 5-0 2-6 6=7 7-8 8-3 8-9 1-10 10-11 12-13 12-14 14-15 15=16 16-17 17-18 18-12 14=19 18=20 15-21 17-22 11~19 13~0"],["グアニン（左）とシトシン（右）：水素結合3本","=!N@1.3,0 C@.65,-1.13 C@-.65,-1.13 C@-1.3,0 N@-.65,1.13 C@.65,1.13 N@-1.52,-2.09 HC@-2.71,-1.56 N@-2.57,-.27 糖@-3.4,.55 O@1.25,-2.17 H@2.25,0 HN@1.25,2.17 H@2.2,2.17 N@3.7,0 C@4.35,-1.13 CH@5.65,-1.13 CH@6.3,0 N@5.65,1.13 C@4.35,1.13 NH@3.75,-2.17 H@2.8,-2.17 O@3.75,2.17 糖@6.25,2.17|0-1 1-2 2=3 3-4 4=5 5-0 2-6 6=7 7-8 8-3 8-9 1=10 0-11 5-12 12-13 14=15 15-16 16=17 17-18 18-19 19-14 15-20 20-21 19=22 18-23 21~10 11~14 13~22"]],
+ a:"(1) チミン 30%、グアニン 20%、シトシン 20%<br>(2) アデニンとチミンの間の水素結合は2本だが、グアニンとシトシンの間は3本なので、グアニンとシトシンの対が多いほど2本の鎖が強く結びついているから。",
+ e:"塩基対は A と T、G と C で決まっている（相補性）ので、A＝T、G＝C。(100−30×2)÷2＝20%。1本鎖の RNA では、この関係は成り立たない。"},
+/* ---------- 合成・実験 ---------- */
+{id:67,unit:"合成・実験",tags:["エステル化"],type:R,lv:2,
+ L:"酢酸とエタノールの混合物に少量の濃硫酸を加え、還流冷却器をつけて温めると、酢酸エチルが生じた。",
+ q:"(1) 反応式を書け。<br>(2) 濃硫酸のはたらきを答えよ。<br>(3) 還流冷却器をつける理由を説明せよ。<br>(4) 長時間温めても、酢酸とエタノールが残る理由を説明せよ。<br>(5) 酢酸エチルの生成量を増やす方法を1つ答えよ。",
+ fig:[["酢酸エチル","=CH3_1-C_1(=8O_1)-O_2-CH2_2-CH3_2","酢酸由来","エタノール由来"]],
+ a:"(1) CH<sub>3</sub>COOH＋C<sub>2</sub>H<sub>5</sub>OH⇄CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>＋H<sub>2</sub>O<br>(2) 触媒（水を取り除くはたらきもある）<br>(3) 蒸発した反応物や生成物を冷やして液体に戻し、逃がさないため。<br>(4) 可逆反応で、平衡に達するから。<br>(5) 酢酸かエタノールの一方を過剰に加える（生じる水や酢酸エチルを取り除く）。",
+ e:"酢酸エチルの O 原子のうち、エタノール由来なのは –O–C<sub>2</sub>H<sub>5</sub> の O。カルボン酸からは –OH が、アルコールからは H が取れて水になる。このことは、同位体 <sup>18</sup>O を含むエタノールを使って確かめられた。"},
+{id:68,unit:"合成・実験",tags:["エステル化","分離・抽出"],type:R,lv:2,
+ L:"酢酸・エタノール・少量の濃硫酸から酢酸エチルを合成した後、反応液を次の順に処理した。<br>操作1：分液漏斗に移し、炭酸水素ナトリウム水溶液を加えて振り混ぜ、下層を捨てる。<br>操作2：上層に塩化カルシウムの濃い水溶液を加えて振り混ぜ、下層を捨てる。<br>操作3：上層に無水塩化カルシウムを加えて放置し、ろ過してから蒸留する。",
+ q:"(1) 操作1で取り除かれる物質と、そのとき発生する気体を答えよ。<br>(2) 操作1で、途中で何度もコックを開く理由を説明せよ。<br>(3) 操作2・3で取り除かれる物質をそれぞれ答えよ。<br>(4) 操作1で水酸化ナトリウム水溶液を用いない理由を説明せよ。",
+ fig:[["操作1で取り除く：酢酸","=CH3-C_1(=8O_1)-OH_1","NaHCO₃ で塩になる"],["操作2で取り除く：エタノール","=CH3-CH2-OH_1","CaCl₂ と結びつく"],["酢酸エチル","=CH3-C(=8O)-O-CH2-CH3"]],
+ a:"(1) 未反応の酢酸（と硫酸）。二酸化炭素。<br>(2) 発生した二酸化炭素などで内部の圧力が高くなるので、気体を逃がすため。<br>(3) 操作2：未反応のエタノール　操作3：水<br>(4) 強い塩基なので、酢酸エチルがけん化されるおそれがあるから。",
+ e:"酢酸エチルは水より密度が小さく（約 0.90 g/cm<sup>3</sup>）、上層になる。塩化カルシウムはエタノールとも結びつくので、エタノールを水層に移すのに使える。蒸留では、沸点 77 ℃付近の留分を集める。"},
+{id:69,unit:"合成・実験",tags:["ジアゾ化"],type:R,lv:1,
+ L:"アニリンの希塩酸溶液を氷で冷やしながら、亜硝酸ナトリウム水溶液を加えると、塩化ベンゼンジアゾニウムが生じた。",
+ q:"(1) この反応の名称と反応式を答えよ。<br>(2) 5 ℃以下に冷やしながら行う理由を説明せよ。<br>(3) 冷やさずに温めたときに生じる有機化合物の名称を答えよ。",
+ fig:[["塩化ベンゼンジアゾニウム","=Bh-N^+_1#N_1 Cl^−","ジアゾニウム"],["(3) フェノール","=Bh-OH"]],
+ a:"(1) ジアゾ化　C<sub>6</sub>H<sub>5</sub>NH<sub>2</sub>＋NaNO<sub>2</sub>＋2HCl→C<sub>6</sub>H<sub>5</sub>N<sub>2</sub>Cl＋NaCl＋2H<sub>2</sub>O<br>(2) 塩化ベンゼンジアゾニウムは熱に不安定で、温度が高いと分解してしまうから。<br>(3) フェノール",
+ e:"温めると C<sub>6</sub>H<sub>5</sub>N<sub>2</sub>Cl＋H<sub>2</sub>O→C<sub>6</sub>H<sub>5</sub>OH＋N<sub>2</sub>＋HCl の反応が起こり、窒素が発生する。フェノールの製法の1つとしても問われる。"},
+{id:70,unit:"合成・実験",tags:["ジアゾ化"],type:R,lv:1,
+ L:"塩化ベンゼンジアゾニウムの水溶液に、化合物 A の水溶液を加えると、橙赤色の p-ヒドロキシアゾベンゼンが生じた。A はフェノールを水酸化ナトリウム水溶液に溶かしてつくった。",
+ q:"(1) 化合物 A の名称を答えよ。<br>(2) この反応の名称と反応式を答えよ。<br>(3) 生成物がもつ –N=N– の名称と、生成物の用途を答えよ。",
+ fig:[["A：ナトリウムフェノキシド","=Bh-ONa"],["p-ヒドロキシアゾベンゼン","=Bh-N_1=N_1-Bh-OH_2","アゾ基","パラ位"]],
+ a:"(1) ナトリウムフェノキシド<br>(2) （ジアゾ）カップリング　C<sub>6</sub>H<sub>5</sub>N<sub>2</sub>Cl＋C<sub>6</sub>H<sub>5</sub>ONa→C<sub>6</sub>H<sub>5</sub>–N=N–C<sub>6</sub>H<sub>4</sub>–OH＋NaCl<br>(3) アゾ基。染料（アゾ染料）などの着色料。",
+ e:"アゾ基をもつ化合物は、黄〜赤色の鮮やかな色をもつものが多い。メチルオレンジもアゾ化合物である。布に A の水溶液をしみ込ませてから反応させると、布の上で染料ができて染まる。"},
+{id:71,unit:"合成・実験",tags:["付加・置換"],type:R,lv:3,
+ L:"ベンゼンから、m-ニトロ化合物や p-ニトロ化合物を合成したい。ベンゼン環に –CH<sub>3</sub>・–OH・–NH<sub>2</sub>・–Cl があると、次の置換基はおもにオルト位とパラ位に入り、–NO<sub>2</sub>・–COOH・–SO<sub>3</sub>H があると、おもにメタ位に入る。",
+ q:"(1) トルエンから p-ニトロ安息香酸を合成するには、「ニトロ化」と「過マンガン酸カリウムによる酸化」をどの順で行うか。<br>(2) 同じ2つの反応で m-ニトロ安息香酸を合成する順番を答えよ。<br>(3) そのように判断した理由を説明せよ。",
+ fig:[["(1) の中間体","=H3C-Bh-NO2_1","パラ位"],["(1) p-ニトロ安息香酸","=O2N-Bh-C(=8O)-OH"],["(2) の中間体","=Bh-C_1(=8O_1)-OH_1","メタ配向性"],["(2) m-ニトロ安息香酸","=Bv(-8C(=8O)-OH)-3NO2"]],
+ a:"(1) ニトロ化→酸化<br>(2) 酸化→ニトロ化<br>(3) メチル基はオルト・パラ配向性なので、先にニトロ化するとパラ位に –NO<sub>2</sub> が入る。先に酸化するとメタ配向性の –COOH に変わるため、後から入る –NO<sub>2</sub> はメタ位に入るから。",
+ e:"(1) ではオルト体も生じるので、分離が必要。「環に直接結合した原子が非共有電子対をもつ基（–OH、–NH<sub>2</sub>、–Cl）やアルキル基はオルト・パラ配向性」「C=O、N=O、S=O が直接結合する基はメタ配向性」と整理する。"},
+{id:76,unit:"合成・実験",tags:["分離・抽出","酸化・還元"],type:R,lv:2,
+ L:"ニトロベンゼンにスズと濃塩酸を加えて温めると、油滴が消えて均一な溶液になった。この溶液に水酸化ナトリウム水溶液を十分に加えると、油状の物質が生じた。これをエーテルで抽出し、エーテルを蒸発させてアニリンを得た。",
+ q:"(1) 油滴が消えた理由を説明せよ。<br>(2) 水酸化ナトリウム水溶液を加える理由を説明せよ。<br>(3) 得られた物質がアニリンであることを確かめる方法を1つ答えよ。<br>(4) ニトロベンゼンは酸化剤・還元剤のどちらとしてはたらいたか。",
+ fig:[["ニトロベンゼン","=Bh-NO2_1","水に溶けにくい"],["アニリン塩酸塩","=Bh-NH3^+_1 Cl^−_1","水に溶ける"],["アニリン","=Bh-NH2_1","水に溶けにくい"]],
+ a:"(1) 水に溶けにくいニトロベンゼンが、還元されてアニリンになり、塩酸と反応して水に溶けるアニリン塩酸塩になったから。<br>(2) 弱塩基のアニリンを塩から遊離させ、水に溶けにくくしてエーテルで抽出できるようにするため。<br>(3) さらし粉水溶液を加えると赤紫色になる。<br>(4) 酸化剤",
+ e:"2C<sub>6</sub>H<sub>5</sub>NO<sub>2</sub>＋3Sn＋14HCl→2C<sub>6</sub>H<sub>5</sub>NH<sub>3</sub>Cl＋3SnCl<sub>4</sub>＋4H<sub>2</sub>O。C<sub>6</sub>H<sub>5</sub>NH<sub>3</sub>Cl＋NaOH→C<sub>6</sub>H<sub>5</sub>NH<sub>2</sub>＋NaCl＋H<sub>2</sub>O。水酸化ナトリウムを十分に加えると、スズの水酸化物も錯イオンになって溶け、抽出しやすくなる。"},
+/* ---------- 高分子 ---------- */
+{id:72,unit:"高分子",tags:["重合"],type:R,lv:1,
+ L:"天然ゴム（生ゴム）に数％の硫黄を加えて加熱すると、弾性が大きく、丈夫なゴムになった。",
+ q:"(1) 生ゴムを構成する単量体の名称と、生ゴムの C=C 結合がシス形・トランス形のどちらか答えよ。<br>(2) この操作の名称と、弾性が大きくなる理由を説明せよ。<br>(3) 生ゴムが空気中に放置すると弾性を失う理由を説明せよ。",
+ fig:[["イソプレン","=CH2=C(-2CH3)-CH=CH2"],["ポリイソプレン","=[*-CH2-9C_1(-8H3C)=C_1(-8H)-3CH2-*","シス形"]],
+ a:"(1) イソプレン、シス形<br>(2) 加硫。鎖状のゴム分子どうしの間に硫黄原子の橋がかかり（架橋構造）、引き伸ばしても分子どうしがずれずに、元に戻るようになるから。<br>(3) C=C 結合が、空気中の酸素やオゾンによって酸化されるから。",
+ e:"硫黄を 30〜40％加えて長時間加熱すると、硬いエボナイトになる。トランス形のポリイソプレン（グッタペルカ）は、分子が規則正しく並びやすく、硬くて弾性がない。"},
+{id:73,unit:"高分子",tags:["重合","計算"],type:K,lv:2,
+ L:"酢酸ビニルを付加重合させてポリ酢酸ビニルとし、これをけん化してポリビニルアルコール（PVA）とした。PVA をホルムアルデヒドの水溶液で処理すると、水に溶けないビニロンが得られた。（H＝1.0、C＝12、O＝16）",
+ q:"(1) ビニルアルコールを直接重合させて PVA をつくらない理由を説明せよ。<br>(2) ビニロンが適度な吸湿性をもつ理由を説明せよ。<br>(3) PVA 88.0 g のヒドロキシ基の 40% をホルムアルデヒドと反応させたとき、得られるビニロンの質量を求めよ。",
+ fig:[["PVA","=[*-CH2-CH(-2OH)-*"],["ビニロン（部分構造）","=!*@-.8,0 CH2@0,0 CH@1.35,0 OH_2@1.35,.95 CH2@2.7,0 CH@4.05,0 O_1@4.05,.95 CH2@5.4,0 CH@6.75,0 O_1@6.75,.95 CH2_1@5.4,.95 *@7.9,0|0-1 1-2 2-3 2-4 4-5 5-6 5-7 7-8 8-9 6-10 10-9 8-11","アセタール化した部分","吸湿性"]],
+ a:"(1) ビニルアルコールは不安定で、すぐにアセトアルデヒドに変わってしまうから。<br>(2) 親水性のヒドロキシ基が残っているから。<br>(3) 92.8 g",
+ e:"(3) PVA の繰り返し単位 C<sub>2</sub>H<sub>4</sub>O は44なので、–OH は 88.0÷44＝2.00 mol。反応した –OH は 0.800 mol。–OH 2個が HCHO 1個と反応して –O–CH<sub>2</sub>–O– になり、質量は HCHO−H<sub>2</sub>O＝12 だけ増える（C 1個分）。増加分は 0.400×12＝4.8 g。"},
+{id:74,unit:"高分子",tags:["重合","計算"],type:K,lv:2,
+ L:"テレフタル酸（分子量166）とエチレングリコール（分子量62）を等しい物質量で縮合重合させ、平均分子量 3.84×10<sup>4</sup> のポリエチレンテレフタラートを得た。末端の影響は無視してよい。",
+ q:"(1) 繰り返し単位の式量を求めよ。<br>(2) 平均重合度を求めよ。<br>(3) この高分子1分子に含まれるエステル結合の平均の数を、有効数字2桁で求めよ。",
+ fig:[["PET（次の単位との間にもエステル結合）","=[*-C(=8O)-Bh-C_1(=8O_1)-O_1-CH2-CH2-O-*","エステル結合"]],
+ a:"(1) 192<br>(2) 200<br>(3) 4.0×10<sup>2</sup> 個",
+ e:"(1) 166＋62−18×2＝192。(2) 3.84×10<sup>4</sup>÷192＝200。(3) 繰り返し単位1つにエステル結合が2つある（正確には 2n−1＝399）。合成高分子は分子量にばらつきがあるため、平均分子量で表す。"},
+{id:77,unit:"高分子",tags:["重合"],type:R,lv:2,
+ L:"ヘキサメチレンジアミンと炭酸ナトリウムを溶かした水溶液に、アジピン酸ジクロリドを溶かしたヘキサン溶液を静かに注ぐと、2つの液の境界面に膜ができた。これを引き上げると、糸状のナイロン66が得られた。",
+ q:"(1) この反応の反応式を、n を用いて書け。<br>(2) 炭酸ナトリウムを加える理由を説明せよ。<br>(3) アジピン酸ではなくアジピン酸ジクロリドを用いる理由を説明せよ。",
+ fig:[["アジピン酸ジクロリド","=Cl-C(=8O)-Q4-C(=8O)-Cl"],["ヘキサメチレンジアミン","=H2N-Q6-NH2"],["ナイロン66","=[*-C(=8O)-Q4-C_1(=8O_1)-NH_1-Q6-NH-*","アミド結合"]],
+ a:"(1) nClCO–(CH<sub>2</sub>)<sub>4</sub>–COCl＋nH<sub>2</sub>N–(CH<sub>2</sub>)<sub>6</sub>–NH<sub>2</sub>→[–CO–(CH<sub>2</sub>)<sub>4</sub>–CO–NH–(CH<sub>2</sub>)<sub>6</sub>–NH–]<sub>n</sub>＋2nHCl<br>(2) 生じる塩化水素を中和し、アミノ基が塩酸塩になって反応しなくなるのを防ぐため。<br>(3) 酸塩化物はカルボン酸より反応性が高く、加熱しなくても常温で速く反応するから。",
+ e:"水層とヘキサン層は混じり合わないので、反応は境界面だけで起こる（界面重合）。引き上げると新しい境界面ができ、次々に糸ができる。工業的には、アジピン酸とヘキサメチレンジアミンを加熱して縮合重合させる。"},
+{id:78,unit:"高分子",tags:["重合","計算"],type:R,lv:3,
+ L:"テレフタル酸とエチレングリコールを縮合重合させて、ポリエチレンテレフタラートをつくる。",
+ q:"(1) エチレングリコールをテレフタル酸より大過剰に加えると、得られる分子の分子量はどうなるか。理由とともに説明せよ。<br>(2) テレフタル酸 1.00 mol とエチレングリコール 1.01 mol を、カルボキシ基がなくなるまで反応させた。得られる高分子1分子に含まれるテレフタル酸由来の単位の平均の数を求めよ。",
+ fig:[["両端が –OH の分子（いちばん短い例）","=OH_1-2CH2-2CH2-2O-C(=2O)-Bh-C(=8O)-O-2CH2-2CH2-2OH_2","反応する相手がない","反応する相手がない"]],
+ a:"(1) 小さくなる。分子の両端がどちらも –OH になると、結合する相手の –COOH がなくなり、それ以上長くなれないから。<br>(2) 100個",
+ e:"(2) カルボキシ基がすべて反応すると、すべての分子の両端は –OH になる。このとき、1分子に含まれるエチレングリコール単位はテレフタル酸単位より1つ多いので、分子の数は 1.01−1.00＝0.01 mol。1.00÷0.01＝100。分子量の大きい高分子を得るには、2つの物質量を正確にそろえる必要がある（ただし、余ったエチレングリコールを減圧して取り除けば、分子量をさらに大きくできる）。"},
+/* ---------- 付加・不飽和 ---------- */
+{id:75,unit:"付加・不飽和",tags:["付加・置換"],type:R,lv:2,
+ L:"シクロヘキセン 1 mol に水素を付加させてシクロヘキサンにすると、120 kJ の熱が発生する。ベンゼン 1 mol に水素を付加させてシクロヘキサンにすると、208 kJ の熱が発生する。",
+ q:"(1) ベンゼンが単結合と二重結合を3つずつ交互にもつ構造だと仮定すると、発熱量は何 kJ と予想されるか。<br>(2) 実際の値との差から、ベンゼンについてわかることを説明せよ。<br>(3) ベンゼンで付加反応より置換反応が起こりやすい理由を説明せよ。",
+ fig:[["ベンゼン（C–C 結合はすべて同等）","=Bv"],["シクロヘキセン","=!CH2@0,-1.4 CH@1.25,-.7 CH@1.25,.7 CH2@0,1.4 H2C@-1.25,.7 H2C@-1.25,-.7|0-1 1=2 2-3 3-4 4-5 5-0"],["シクロヘキサン","=!CH2@0,-1.4 CH2@1.25,-.7 CH2@1.25,.7 CH2@0,1.4 H2C@-1.25,.7 H2C@-1.25,-.7|0-1 1-2 2-3 3-4 4-5 5-0"]],
+ a:"(1) 360 kJ<br>(2) 実際のベンゼンは、仮定した構造より 152 kJ/mol だけエネルギーが低く、安定である。<br>(3) 付加反応では、環全体に広がった電子による安定な構造がこわれるが、置換反応では保たれるから。",
+ e:"120×3＝360、360−208＝152 kJ。ベンゼンの炭素原子間の結合は、長さも性質もすべて等しく、単結合と二重結合の中間である。白金やニッケルを触媒にして高圧にすると水素が、紫外線を当てると塩素が付加する。"},
+];
+const DB = RAW;
+const LEVEL = Object.fromEntries(DB.map(d => [d.id, d.lv]));
+DB.forEach(d => { d.field = "有機化学"; d.q = `<span class="lead">${d.L}</span>${d.q}`; });
+
+/* ===================== 構造決定（別枠） ===================== */
+// 農大の過去問と同じ形：元素分析・分子量 → 分子式 → 不飽和度 → 候補の列挙 → 実験結果で絞り込み
+// field は「構造決定」。出題範囲で「構造決定」を選んだときだけ出題される（ふだんのランダム出題には混ざらない）
+const SD = "構造決定";
+const RAW2 = [
+{id:101,unit:"アルコール・カルボニル",tags:["元素分析","候補の列挙"],type:SD,lv:1,
+ L:"炭素・水素・酸素からなる化合物 A 7.4 mg を完全燃焼させると、二酸化炭素 17.6 mg と水 9.0 mg が生じた。また、A を気体にすると、27 ℃、1.0×10<sup>5</sup> Pa で 0.37 g が 124.5 mL を占めた。A は金属ナトリウムと反応して水素を発生したが、二クロム酸カリウムの硫酸酸性水溶液ではほとんど酸化されなかった。（気体定数 R＝8.3×10<sup>3</sup> Pa・L/(K・mol)、原子量 H＝1.0、C＝12、O＝16）",
+ q:"(1) A の組成式を求めよ。(2) A の分子量を求め、分子式を答えよ。(3) A の分子式で表される構造異性体はいくつあるか。(4) A の名称を答えよ。",
+ fig:[["2-メチル-2-プロパノール","=CH3-C_1(-8CH3)(-2OH_1)-CH3","第三級アルコール"]],
+ a:"(1) C<sub>4</sub>H<sub>10</sub>O　(2) 分子量 74、分子式 C<sub>4</sub>H<sub>10</sub>O　(3) 7種類　(4) 2-メチル-2-プロパノール",
+ e:"【分子式】C：17.6×12/44＝4.8 mg（0.40 mmol）、H：9.0×2/18＝1.0 mg（1.0 mmol）、O：7.4－4.8－1.0＝1.6 mg（0.10 mmol）。C:H:O＝4:10:1 → 組成式 C<sub>4</sub>H<sub>10</sub>O（式量74）。分子量は n＝PV/RT＝(1.0×10<sup>5</sup>×0.1245)/(8.3×10<sup>3</sup>×300)＝5.0×10<sup>－3</sup> mol より 0.37÷0.0050＝74。【候補】アルコール4種（1-ブタノール、2-ブタノール、2-メチル-1-プロパノール、2-メチル-2-プロパノール）とエーテル3種。【絞り込み】Na と反応 → アルコール。酸化されにくい → 第三級 → 2-メチル-2-プロパノール。"},
+{id:102,unit:"アルコール・カルボニル",tags:["候補の列挙","複数の化合物","異性体"],type:SD,lv:2,
+ L:"分子式 C<sub>5</sub>H<sub>12</sub>O で表されるアルコール A・B・C がある。A は酸化するとケトンになり、ヨードホルム反応を示した。また A は枝分かれした炭素鎖と不斉炭素原子をもつ。B は二クロム酸カリウムの硫酸酸性水溶液ではほとんど酸化されなかった。C は酸化するとアルデヒドを経てカルボン酸になり、不斉炭素原子をもつ。",
+ q:"(1) C<sub>5</sub>H<sub>12</sub>O で表されるアルコールの構造異性体はいくつあるか。(2) A・B・C の名称を答えよ。",
+ fig:[["A：3-メチル-2-ブタノール","=CH3-CH(-2CH3)-C^*H_1(-2OH_1)-CH3_1","ヨードホルム陽性"],["B：2-メチル-2-ブタノール","=CH3-CH2-C_1(-8CH3)(-2OH_1)-CH3","第三級"],["C：2-メチル-1-ブタノール","=CH3-CH2-C^*H_1(-2CH3)-CH2-OH","不斉炭素"]],
+ a:"(1) 8種類　(2) A：3-メチル-2-ブタノール　B：2-メチル-2-ブタノール　C：2-メチル-1-ブタノール",
+ e:"【候補】直鎖：1-ペンタノール、2-ペンタノール*、3-ペンタノール。枝分かれ（C4の主鎖）：2-メチル-1-ブタノール*、2-メチル-2-ブタノール、3-メチル-2-ブタノール*、3-メチル-1-ブタノール。（C3の主鎖）：2,2-ジメチル-1-プロパノール。計8種（*は不斉炭素あり）。【絞り込み】A：第二級で CH<sub>3</sub>CH(OH)– をもつ → 2-ペンタノールか 3-メチル-2-ブタノール。枝分かれあり → 3-メチル-2-ブタノール。B：第三級は 2-メチル-2-ブタノールだけ。C：第一級（–CH<sub>2</sub>OH）で不斉炭素をもつのは 2-メチル-1-ブタノールだけ。"},
+{id:103,unit:"アルコール・カルボニル",tags:["候補の列挙","複数の化合物"],type:SD,lv:2,
+ L:"分子式 C<sub>5</sub>H<sub>10</sub>O のカルボニル化合物 D・E がある。D・E はどちらも銀鏡反応を示さなかった。D はヨードホルム反応を示し、枝分かれのない炭素鎖をもつ。E はヨードホルム反応を示さなかった。",
+ q:"(1) D と E はアルデヒドとケトンのどちらか。理由とともに答えよ。(2) D・E の名称を答えよ。(3) D を還元して得られるアルコールの名称を答え、そのアルコールに不斉炭素原子があるか答えよ。",
+ fig:[["D：2-ペンタノン","=CH3_1-C_1(=8O_1)-CH2-CH2-CH3","ヨードホルム陽性"],["E：3-ペンタノン","=CH3-CH2-C_1(=8O_1)-CH2-CH3","ケトン"],["(3) 2-ペンタノール","=CH3-C^*H_1(-2OH)-CH2-CH2-CH3","不斉炭素"]],
+ a:"(1) どちらもケトン。銀鏡反応を示さず、ホルミル基をもたないため。(2) D：2-ペンタノン　E：3-ペンタノン　(3) 2-ペンタノール。不斉炭素原子がある。",
+ e:"【候補】C<sub>5</sub>H<sub>10</sub>O のケトンは 2-ペンタノン、3-ペンタノン、3-メチル-2-ブタノンの3種。【絞り込み】E：CH<sub>3</sub>CO– をもたないのは 3-ペンタノンだけ。D：CH<sub>3</sub>CO– をもち枝分かれなし → 2-ペンタノン。還元すると CH<sub>3</sub>CH(OH)CH<sub>2</sub>CH<sub>2</sub>CH<sub>3</sub> で、2位の炭素に H・OH・CH<sub>3</sub>・C<sub>3</sub>H<sub>7</sub> がつくので不斉炭素。"},
+{id:104,unit:"エステル・カルボン酸",tags:["候補の列挙","複数の化合物"],type:SD,lv:1,
+ L:"分子式 C<sub>5</sub>H<sub>10</sub>O<sub>2</sub> のエステル F・G・H を加水分解すると、それぞれカルボン酸とアルコールが得られた。3種類のアルコールはいずれもヨードホルム反応を示した。H から得られたカルボン酸だけが銀鏡反応を示した。F から得られたアルコールは、G から得られたアルコールより炭素数が少なかった。",
+ q:"(1) C<sub>5</sub>H<sub>10</sub>O<sub>2</sub> で表されるエステルの構造異性体はいくつあるか。(2) F・G・H の名称を答えよ。(3) H は不斉炭素原子をもつか答えよ。",
+ fig:[["F：プロピオン酸エチル","=CH3-CH2-C(=8O)-O-CH2_1-CH3_1","エタノール由来"],["G：酢酸イソプロピル","=CH3-C(=8O)-O-CH_1(-2CH3_1)-CH3_1","2-プロパノール由来"],["H：ギ酸 2-ブチル","=H_1-C_1(=8O_1)-O-C^*H_2(-2CH3_2)-CH2_2-CH3_2","ギ酸由来","2-ブタノール由来"]],
+ a:"(1) 9種類　(2) F：プロピオン酸エチル　G：酢酸イソプロピル　H：ギ酸 2-ブチル（ギ酸 sec-ブチル）　(3) もつ。",
+ e:"【候補】カルボン酸側の炭素数で分ける。ギ酸＋C4 アルコール（4種）、酢酸＋C3（2種）、プロピオン酸＋エタノール（1種）、C4 カルボン酸（2種）＋メタノール。計9種。【絞り込み】ヨードホルム陽性のアルコールはエタノール・2-プロパノール・2-ブタノール。これと組み合わせられるのは、プロピオン酸エチル、酢酸イソプロピル、ギ酸 2-ブチルの3つだけ。銀鏡陽性の酸 → ギ酸 → H。アルコールの炭素数 F（2）＜ G（3）。H の 2-ブタノール部分の炭素が不斉炭素。"},
+{id:105,unit:"エステル・カルボン酸",tags:["候補の列挙","複数の化合物"],type:SD,lv:2,
+ L:"分子式 C<sub>4</sub>H<sub>8</sub>O<sub>2</sub> の化合物 I・J・K・L がある。I は炭酸水素ナトリウム水溶液と反応して気体を発生し、枝分かれした炭素鎖をもつ。J・K・L は中性で、加水分解するとカルボン酸とアルコールが得られた。J は銀鏡反応を示し、J から得られたアルコールはヨードホルム反応を示した。K から得られたアルコールはエタノール、L から得られたアルコールはメタノールだった。",
+ q:"(1) C<sub>4</sub>H<sub>8</sub>O<sub>2</sub> のカルボン酸とエステルは、あわせていくつあるか。(2) I・J・K・L の名称を答えよ。",
+ fig:[["I：2-メチルプロパン酸","=CH3-CH(-2CH3)-C_1(=8O_1)-OH_1","カルボキシ基"],["J：ギ酸イソプロピル","=H_1-C_1(=8O_1)-O-CH(-2CH3)-CH3","ギ酸由来"],["K：酢酸エチル","=CH3-C(=8O)-O-CH2_1-CH3_1","エタノール由来"],["L：プロピオン酸メチル","=CH3-CH2-C(=8O)-O-CH3_1","メタノール由来"]],
+ a:"(1) 6種類　(2) I：2-メチルプロパン酸（イソ酪酸）　J：ギ酸イソプロピル　K：酢酸エチル　L：プロピオン酸メチル",
+ e:"【候補】カルボン酸：ブタン酸、2-メチルプロパン酸の2種。エステル：ギ酸プロピル、ギ酸イソプロピル、酢酸エチル、プロピオン酸メチルの4種。【絞り込み】I：NaHCO<sub>3</sub> で CO<sub>2</sub> → カルボン酸、枝分かれ → 2-メチルプロパン酸。J：銀鏡陽性 → ギ酸エステル、アルコールがヨードホルム陽性 → 2-プロパノール。K・L はアルコールから決まる。"},
+{id:106,unit:"炭化水素",tags:["候補の列挙","複数の化合物","異性体"],type:SD,lv:1,
+ L:"分子式 C<sub>4</sub>H<sub>8</sub> の化合物 M・N・O・P がある。M と N は互いにシス・トランス異性体の関係にある。O は臭素水を脱色し、水素を付加させると枝分かれをもつアルカンが得られた。P は臭素水を脱色せず、P のすべての炭素原子は環を構成している。",
+ q:"(1) C<sub>4</sub>H<sub>8</sub> で表される化合物は、立体異性体も含めていくつあるか。(2) M・N（シス・トランスは区別しなくてよい）、O、P の名称を答えよ。(3) M に臭化水素を付加させて得られる化合物の名称を答え、その化合物が不斉炭素原子をもつか答えよ。",
+ fig:[["M・N：2-ブテン（シス形）","=C(-7H3C)(-1H)=C(-9CH3)-3H"],["M・N：2-ブテン（トランス形）","=C(-7H3C)(-1H)=C(-9H)-3CH3"],["O：2-メチルプロペン","=CH2=C(-2CH3)-CH3"],["P：シクロブタン","=!CH2@.7,-.65 CH2@.7,.65 H2C@-.7,.65 H2C@-.7,-.65|0-1 1-2 2-3 3-0"],["(3) 2-ブロモブタン","=CH3-C^*H_1(-2Br)-CH2-CH3","不斉炭素"]],
+ a:"(1) 6種類　(2) M・N：2-ブテン（シス形とトランス形）　O：2-メチルプロペン　P：シクロブタン　(3) 2-ブロモブタン。不斉炭素原子をもつ。",
+ e:"【不飽和度】(2×4＋2－8)÷2＝1 → 二重結合1つか環1つ。【候補】アルケン：1-ブテン、cis-2-ブテン、trans-2-ブテン、2-メチルプロペン。シクロアルカン：シクロブタン、メチルシクロプロパン。計6種。【絞り込み】シス・トランス → 2-ブテン。H<sub>2</sub> 付加で枝分かれ → 2-メチルプロペン。環のみで構成 → シクロブタン（メチルシクロプロパンは環の外に CH<sub>3</sub> がある）。2-ブテン＋HBr → CH<sub>3</sub>CHBrCH<sub>2</sub>CH<sub>3</sub>。"},
+{id:107,unit:"芳香族化合物",tags:["元素分析","不飽和度"],type:SD,lv:1,
+ L:"炭素・水素・酸素からなる芳香族化合物 Q 0.74 g を完全燃焼させると、二酸化炭素 1.98 g と水 0.36 g が生じた。Q の分子量は 148 である。Q はベンゼン環に置換基を1つだけもち、炭酸水素ナトリウム水溶液と反応して気体を発生した。また、Q は臭素水を脱色し、シス・トランス異性体が存在する。",
+ q:"(1) Q の分子式を求めよ。(2) Q の不飽和度（二重結合と環の数の合計）を求めよ。(3) Q の構造式を書け（シス・トランスは区別しなくてよい）。",
+ fig:[["Q：ケイ皮酸","=Bh-CH_1=CH_1-C_2(=8O_2)-OH_2","シス・トランス","カルボキシ基"]],
+ a:"(1) C<sub>9</sub>H<sub>8</sub>O<sub>2</sub>　(2) 6　(3) ケイ皮酸（構造式は図）",
+ e:"【分子式】C：1.98×12/44＝0.54 g（0.045 mol）、H：0.36×2/18＝0.040 g（0.040 mol）、O：0.74－0.54－0.040＝0.16 g（0.010 mol）。C:H:O＝9:8:2 → C<sub>9</sub>H<sub>8</sub>O<sub>2</sub>（148）。【不飽和度】(2×9＋2－8)÷2＝6。ベンゼン環で4（環1＋二重結合3）、残り2。【絞り込み】–COOH の C=O で1、臭素水脱色の C=C で1。置換基は1つなので C<sub>6</sub>H<sub>5</sub>– に –C<sub>3</sub>H<sub>3</sub>O<sub>2</sub>（C=C と COOH）がつく。シス・トランスがあるのは –CH=CH–COOH（CH<sub>2</sub>=C(COOH)– ではない）。"},
+{id:108,unit:"芳香族化合物",tags:["候補の列挙","複数の化合物","塩化鉄(Ⅲ)"],type:SD,lv:1,
+ L:"分子式 C<sub>7</sub>H<sub>8</sub>O でベンゼン環をもつ化合物 R・S・T がある。R は金属ナトリウムと反応しなかった。S は金属ナトリウムと反応したが、塩化鉄(Ⅲ)水溶液では呈色しなかった。T は塩化鉄(Ⅲ)水溶液で呈色し、T のベンゼン環の水素原子1個を塩素原子に置き換えた化合物は2種類だけ考えられる。",
+ q:"(1) C<sub>7</sub>H<sub>8</sub>O でベンゼン環をもつ化合物はいくつあるか。(2) R・S・T の名称を答えよ。",
+ fig:[["R：アニソール","=Bh-O_1-CH3","エーテル結合"],["S：ベンジルアルコール","=Bh-CH2-OH_1","アルコール性 –OH"],["T：p-クレゾール","=HO_1-Bh-CH3","フェノール性 –OH"]],
+ a:"(1) 5種類　(2) R：アニソール（メチルフェニルエーテル）　S：ベンジルアルコール　T：p-クレゾール",
+ e:"【候補】o-・m-・p-クレゾール、ベンジルアルコール、アニソールの5種。【絞り込み】Na と反応しない → エーテル → アニソール。Na と反応するが呈色しない → アルコール → ベンジルアルコール。呈色 → クレゾール。環の H を Cl にした異性体の数：o- 4種、m- 4種、p- 2種（–OH の隣の2か所が同じ、–CH<sub>3</sub> の隣の2か所が同じ）→ p-クレゾール。"},
+{id:109,unit:"芳香族化合物",tags:["複数の化合物","加水分解"],type:SD,lv:2,
+ L:"分子式 C<sub>8</sub>H<sub>8</sub>O<sub>2</sub> でベンゼン環を1つもつエステル U・V・W がある。それぞれを加水分解すると、次の結果が得られた。<br>U：炭酸水素ナトリウム水溶液と反応する芳香族化合物と、メタノールが得られた。<br>V：塩化鉄(Ⅲ)水溶液で呈色する化合物と、酢酸が得られた。<br>W：銀鏡反応を示すカルボン酸と、金属ナトリウムとは反応するが塩化鉄(Ⅲ)水溶液では呈色しない芳香族化合物が得られた。",
+ q:"U・V・W の名称と、それぞれの加水分解で得られる芳香族化合物の名称を答えよ。",
+ fig:[["U：安息香酸メチル","=Bh-C_1(=8O_1)-O_1-CH3","エステル結合"],["V：酢酸フェニル","=CH3-C_1(=8O_1)-O_1-Bh","エステル結合"],["W：ギ酸ベンジル","=H_1-C_1(=8O_1)-O-CH2-Bh","ギ酸由来"]],
+ a:"U：安息香酸メチル（安息香酸）　V：酢酸フェニル（フェノール）　W：ギ酸ベンジル（ベンジルアルコール）",
+ e:"エステルは C(=O) と O の間で切れる。U：酸側が芳香族（安息香酸）、アルコール側がメタノール。V：アルコール側がフェノール（フェノールもエステルをつくれる）、酸側が酢酸。W：酸側がギ酸（銀鏡陽性）、アルコール側がベンジルアルコール（Na と反応・呈色なし）。どれも炭素数の合計が8になることを確かめる。"},
+{id:110,unit:"芳香族化合物",tags:["元素分析","塩化鉄(Ⅲ)"],type:SD,lv:1,
+ L:"炭素・水素・酸素からなる化合物 X 15.2 mg を完全燃焼させると、二酸化炭素 35.2 mg と水 7.2 mg が生じた。X の分子量は 152 である。X はベンゼン環の隣り合う炭素原子（オルト位）に置換基を2つもち、塩化鉄(Ⅲ)水溶液で紫色に呈色したが、炭酸水素ナトリウム水溶液とは反応しなかった。X を加水分解するとメタノールが得られた。",
+ q:"(1) X の分子式を求めよ。(2) X がもつ官能基・結合を2つ答えよ。(3) X の名称を答えよ。",
+ fig:[["X：サリチル酸メチル","=Bv(-9C_2(=8O_2)-O_2-CH3)-3OH_1","フェノール性 –OH","エステル結合"]],
+ a:"(1) C<sub>8</sub>H<sub>8</sub>O<sub>3</sub>　(2) フェノール性ヒドロキシ基、エステル結合　(3) サリチル酸メチル",
+ e:"【分子式】C：35.2×12/44＝9.6 mg（0.80 mmol）、H：7.2×2/18＝0.80 mg（0.80 mmol）、O：15.2－9.6－0.80＝4.8 mg（0.30 mmol）。C:H:O＝8:8:3 → C<sub>8</sub>H<sub>8</sub>O<sub>3</sub>（152）。【絞り込み】呈色 → フェノール性 –OH。NaHCO<sub>3</sub> と反応しない → –COOH なし。加水分解でメタノール → –COOCH<sub>3</sub>。C<sub>6</sub>H<sub>4</sub>(OH)(COOCH<sub>3</sub>) で炭素数8が合う。オルト位 → サリチル酸メチル（湿布薬に使われる）。"},
+/* ===== 改定で追加（No.111〜132） ===== */
+/* ---------- 炭化水素 ---------- */
+{id:111,unit:"炭化水素",tags:["候補の列挙","複数の化合物","付加・置換"],type:SD,lv:1,
+ L:"分子式 C<sub>5</sub>H<sub>8</sub> のアルキン A・B・C がある。十分な量の水素を付加させると、A と B からは同じアルカン D が、C からは枝分かれのあるアルカン E が得られた。アンモニア性硝酸銀水溶液に通すと、A と C は白色の沈殿を生じたが、B は生じなかった。",
+ q:"(1) C<sub>5</sub>H<sub>8</sub> で表されるアルキンの構造異性体はいくつあるか。<br>(2) A・B・C の名称を答えよ。<br>(3) A に触媒を用いて水を付加させると、不安定な化合物を経て、ヨードホルム反応を示す化合物 F が得られた。F の名称を答えよ。",
+ fig:[["A：1-ペンチン","=CH3-CH2-CH2-C_1#C_1-H_1","銀塩が沈殿"],["B：2-ペンチン","=CH3-C#C-CH2-CH3"],["C：3-メチル-1-ブチン","=CH3-CH(-2CH3)-C_1#C_1-H_1","銀塩が沈殿"],["F：2-ペンタノン","=CH3_1-C_1(=8O_1)-CH2-CH2-CH3","ヨードホルム陽性"]],
+ a:"(1) 3種類<br>(2) A：1-ペンチン　B：2-ペンチン　C：3-メチル-1-ブチン<br>(3) 2-ペンタノン",
+ e:"【候補】1-ペンチン、2-ペンチン、3-メチル-1-ブチンの3種。【絞り込み】末端に –C≡C–H をもつアルキンは、銀アセチリド（白色沈殿）をつくる → A と C。枝分かれ → C。【水の付加】H は H の多い C に付く（マルコフニコフ則）ので CH<sub>2</sub>=C(OH)–C<sub>3</sub>H<sub>7</sub> が生じるが、C=C に –OH がついたエノール形は不安定で、すぐに CH<sub>3</sub>–CO–C<sub>3</sub>H<sub>7</sub> になる。アセチレンに水を付加するとアセトアルデヒドになるのと同じしくみ。"},
+{id:113,unit:"炭化水素",tags:["候補の列挙","複数の化合物","異性体"],type:SD,lv:2,
+ L:"分子式 C<sub>5</sub>H<sub>10</sub> のアルケン A・B・C・D がある。A にはシス・トランス異性体が存在する。B・C・D に水素を付加させると、いずれも 2-メチルブタンが得られた。酸を触媒として水を付加させると、B と C からは同じアルコール E が、D からはヨードホルム反応を示すアルコール F が、それぞれ主生成物として得られた。二重結合をつくる2個の炭素原子に結合している水素原子は、B では2個、C では1個である。",
+ q:"(1) C<sub>5</sub>H<sub>10</sub> で表されるアルケンの構造異性体はいくつあるか（シス・トランス異性体は区別しない）。<br>(2) A・B・C・D の名称を答えよ。<br>(3) E の名称と、E が第何級アルコールかを答えよ。<br>(4) F の名称を答えよ。",
+ fig:[["A：2-ペンテン","=CH3-CH_1=CH_1-CH2-CH3","シス・トランス"],["B：2-メチル-1-ブテン","=CH2_1=C_1(-2CH3)-CH2-CH3","H は2個"],["C：2-メチル-2-ブテン","=CH3-C_1(-2CH3)=CH_1-CH3","H は1個"],["D：3-メチル-1-ブテン","=CH2_1=CH_1-CH(-2CH3)-CH3","H は3個"],["E：2-メチル-2-ブタノール","=CH3-C_1(-8CH3)(-2OH_1)-CH2-CH3","第三級"],["F：3-メチル-2-ブタノール","=CH3_1-CH_1(-2OH_1)-CH(-2CH3)-CH3","ヨードホルム陽性"]],
+ a:"(1) 5種類<br>(2) A：2-ペンテン　B：2-メチル-1-ブテン　C：2-メチル-2-ブテン　D：3-メチル-1-ブテン<br>(3) 2-メチル-2-ブタノール、第三級<br>(4) 3-メチル-2-ブタノール",
+ e:"【候補】1-ペンテン、2-ペンテン、2-メチル-1-ブテン、3-メチル-1-ブテン、2-メチル-2-ブテン。【水の付加】H は、二重結合の C のうち H が多く結合している方に付きやすい（マルコフニコフ則）。B は CH<sub>2</sub>=C(CH<sub>3</sub>)C<sub>2</sub>H<sub>5</sub>、C は (CH<sub>3</sub>)<sub>2</sub>C=CHCH<sub>3</sub> で、どちらも (CH<sub>3</sub>)<sub>2</sub>C(OH)C<sub>2</sub>H<sub>5</sub> になる。D は CH<sub>2</sub>=CH–CH(CH<sub>3</sub>)<sub>2</sub> → CH<sub>3</sub>CH(OH)CH(CH<sub>3</sub>)<sub>2</sub> で、CH<sub>3</sub>CH(OH)– をもつのでヨードホルム陽性。"},
+{id:121,unit:"炭化水素",tags:["複数の化合物"],type:SD,lv:3,
+ L:"アルケンをオゾンと反応させた後、亜鉛で処理すると、C=C 結合が切れて、2つの C=O 結合（アルデヒドまたはケトン）に変わる（オゾン分解）。分子式 C<sub>6</sub>H<sub>12</sub> のアルケン A・B・C と、分子式 C<sub>6</sub>H<sub>10</sub> の化合物 D に、この反応を行った。<br>A：アセトンだけが得られた。<br>B：アセトアルデヒドと、ヨードホルム反応を示すケトン E が得られた。<br>C：ホルムアルデヒドと、ヨードホルム反応を示さないケトン F が得られた。<br>D：枝分かれのない炭素鎖の両端にホルミル基をもつ化合物 G（分子式 C<sub>6</sub>H<sub>10</sub>O<sub>2</sub>）だけが得られた。",
+ q:"(1) A・B・C・D の名称を答えよ。<br>(2) E・F の名称を答えよ。<br>(3) A・B・C のうち、シス・トランス異性体が存在するものを選べ。",
+ fig:[["A：2,3-ジメチル-2-ブテン","=C_1(-7H3C)(-1H3C)=C_1(-9CH3)-3CH3","切れる"],["B：3-メチル-2-ペンテン","=CH3-CH_1=C_1(-2CH3)-CH2-CH3","切れる"],["C：2-エチル-1-ブテン","=CH2_1=C_1(-2CH2-CH3)-CH2-CH3","切れる"],["D：シクロヘキセン","=!CH2@0,-1.4 CH_1@1.25,-.7 CH_1@1.25,.7 CH2@0,1.4 H2C@-1.25,.7 H2C@-1.25,-.7|0-1 1=2 2-3 3-4 4-5 5-0","切れる"],["E：ブタノン","=CH3_1-C_1(=8O_1)-CH2-CH3","ヨードホルム陽性"],["F：3-ペンタノン","=CH3-CH2-C(=8O)-CH2-CH3"],["G","=H_1-C_1(=8O_1)-CH2-CH2-CH2-CH2-C_2(=8O_2)-H_2","ホルミル基","ホルミル基"]],
+ a:"(1) A：2,3-ジメチル-2-ブテン　B：3-メチル-2-ペンテン　C：2-エチル-1-ブテン　D：シクロヘキセン<br>(2) E：ブタノン（エチルメチルケトン）　F：3-ペンタノン<br>(3) B",
+ e:"C=O の O を取り除き、残った C どうしを二重結合でつなげば元の構造に戻る。A：(CH<sub>3</sub>)<sub>2</sub>C＝ と ＝C(CH<sub>3</sub>)<sub>2</sub>。B：CH<sub>3</sub>CH＝ と ＝C(CH<sub>3</sub>)C<sub>2</sub>H<sub>5</sub>（炭素数 6−2＝4 のケトンはブタノンだけ）。C：CH<sub>2</sub>＝ と 炭素数5のケトン。ヨードホルム陰性なので 3-ペンタノン。D：生成物が1種類で炭素数が変わらない → 環の中の C=C が切れた。【(3)】A と C は、二重結合の一方の C に同じ基が2つついている。"},
+{id:127,unit:"炭化水素",tags:["候補の列挙","複数の化合物","付加・置換"],type:SD,lv:3,
+ L:"分子式 C<sub>4</sub>H<sub>6</sub> の炭化水素 A・B・C・D がある。A は、アンモニア性硝酸銀水溶液に通すと白色の沈殿を生じた。B と C は鎖式で枝分かれがなく、触媒を用いて十分な量の水素を付加させると、どちらも 1 mol あたり 2 mol の水素が反応した。B に水を付加させると、ブタノンだけが得られた。C は付加重合させると合成ゴムになる。D は、水素が 1 mol だけ付加してシクロブタンになった。",
+ q:"(1) A・B・C・D の名称を答えよ。<br>(2) C 1 mol に臭素 1 mol を付加させると、2種類の構造異性体が主に得られた。2つの構造式を書け。<br>(3) C を付加重合させて得られる高分子の主な繰り返し単位の構造式を書け。",
+ fig:[["A：1-ブチン","=H_1-C_1#C_1-CH2-CH3","銀塩が沈殿"],["B：2-ブチン","=CH3-C#C-CH3"],["C：1,3-ブタジエン","=CH2=CH-CH=CH2"],["D：シクロブテン","=!CH@.7,-.65 CH@.7,.65 H2C@-.7,.65 H2C@-.7,-.65|0=1 1-2 2-3 3-0"],["(2) 1,2-付加","=CH2(-2Br)-CH(-2Br)-CH=CH2"],["(2) 1,4-付加","=CH2(-2Br)-CH_1=CH_1-CH2-2Br","新しい C=C"],["(3) 主な繰り返し単位","=*-CH2-CH=CH-CH2-*"]],
+ a:"(1) A：1-ブチン　B：2-ブチン　C：1,3-ブタジエン　D：シクロブテン<br>(2) 1,2-付加したものと、1,4-付加したもの（構造式は図）<br>(3) 1,4-付加でつながった単位（構造式は図）",
+ e:"【不飽和度】(2×4＋2−6)÷2＝2。三重結合1つ、二重結合2つ、二重結合1つと環1つのどれか。【絞り込み】A：末端アルキン。B：水を付加するとブタノンだけ → 対称な 2-ブチン。C：ブタジエンゴムの原料。D：H<sub>2</sub> が 1 mol だけ付加 → 環が1つ残る。【(2)】1,3-ブタジエンでは、両端の C に Br が付き、中央に新しい C=C ができる付加（1,4-付加）も起こる。"},
+/* ---------- 芳香族化合物 ---------- */
+{id:112,unit:"芳香族化合物",tags:["候補の列挙","複数の化合物","酸化・還元"],type:SD,lv:1,
+ L:"分子式 C<sub>8</sub>H<sub>10</sub> の芳香族炭化水素 A・B・C・D がある。過マンガン酸カリウムで十分に酸化した後、酸性にすると、A からは安息香酸が、B・C・D からは分子式 C<sub>8</sub>H<sub>6</sub>O<sub>4</sub> の2価カルボン酸がそれぞれ得られた。B から得られた酸は、加熱すると分子内で脱水した。C から得られた酸は、ポリエチレンテレフタラートの原料である。",
+ q:"(1) A・B・C・D の名称を答えよ。<br>(2) B から得られた酸を加熱して生じる化合物の名称を答えよ。<br>(3) D のベンゼン環の水素原子1個を塩素原子に置き換えた化合物は何種類あるか。",
+ fig:[["A：エチルベンゼン","=Bh-CH2_1-CH3_1","酸化で –COOH 1個"],["B：o-キシレン","=Bv(-9CH3_1)-3CH3_1","オルト位"],["C：p-キシレン","=H3C-Bh-CH3"],["D：m-キシレン","=Bv(-8CH3)-3CH3"],["(2) 無水フタル酸","=!.@0,-.6 .@.52,-.3 .@.52,.3 .@0,.6 .@-.52,.3 .@-.52,-.3 C@1.45,-.95 O@2.3,0 C@1.45,.95 O@1.45,-1.9 O@1.45,1.9|0-1 1=2 2-3 3=4 4-5 5=0 1-6 6-7 7-8 8-2 6=9 8=10"]],
+ a:"(1) A：エチルベンゼン　B：o-キシレン　C：p-キシレン　D：m-キシレン<br>(2) 無水フタル酸<br>(3) 3種類",
+ e:"【候補】エチルベンゼンと o-・m-・p-キシレンの4種。【絞り込み】側鎖は炭素数によらず –COOH になるので、得られた酸の –COOH の数が側鎖の数。分子内で脱水するのは –COOH が隣り合うフタル酸 → B はオルト体。PET の原料はテレフタル酸 → C はパラ体。残る D はメタ体。【(3)】環の H を Cl にした異性体は、o- 2種、m- 3種、p- 1種。"},
+{id:116,unit:"芳香族化合物",tags:["候補の列挙","複数の化合物"],type:SD,lv:2,
+ L:"分子式 C<sub>8</sub>H<sub>10</sub>O の芳香族化合物 A・B・C・D がある。A・B・D はベンゼンの一置換体、C はパラ位に2つの置換基をもつ二置換体である。A と B は金属ナトリウムと反応し、濃硫酸と加熱するとどちらからも化合物 E（分子式 C<sub>8</sub>H<sub>8</sub>）が得られた。A はヨードホルム反応を示した。C は塩化鉄(Ⅲ)水溶液で呈色し、エチル基をもつ。D は、ナトリウムフェノキシドにヨウ化エチルを反応させると得られる。",
+ q:"(1) C<sub>8</sub>H<sub>10</sub>O で表されるベンゼンの一置換体はいくつあるか。<br>(2) A・B・C・D の構造式を書け。<br>(3) E の名称と、E を付加重合させて得られる高分子の名称を答えよ。<br>(4) A・B・C・D のうち、不斉炭素原子をもつものを選べ。",
+ fig:[["A：1-フェニルエタノール","=Bh-C^*H_1(-2OH_1)-CH3_1","ヨードホルム陽性"],["B：2-フェニルエタノール","=Bh-CH2-CH2_1-OH_1","第一級"],["C：p-エチルフェノール","=HO_1-Bh-CH2-CH3","フェノール性 –OH"],["D：エチルフェニルエーテル","=Bh-O_1-CH2-CH3","エーテル結合"],["E：スチレン","=Bh-CH=CH2"],["(3) ポリスチレン","=[*-CH2-CH(-2Bv)-*"]],
+ a:"(1) 4種類<br>(2) A：1-フェニルエタノール　B：2-フェニルエタノール　C：p-エチルフェノール　D：エチルフェニルエーテル（フェネトール）　構造式は図<br>(3) スチレン、ポリスチレン<br>(4) A",
+ e:"【(1)】C<sub>6</sub>H<sub>5</sub>– に –C<sub>2</sub>H<sub>5</sub>O がつく：–CH(OH)CH<sub>3</sub>、–CH<sub>2</sub>CH<sub>2</sub>OH、–OCH<sub>2</sub>CH<sub>3</sub>、–CH<sub>2</sub>OCH<sub>3</sub>。【絞り込み】A と B はアルコールで、脱水するとどちらもスチレン。CH<sub>3</sub>CH(OH)– をもつのは A。D は C<sub>6</sub>H<sub>5</sub>ONa＋C<sub>2</sub>H<sub>5</sub>I→C<sub>6</sub>H<sub>5</sub>OC<sub>2</sub>H<sub>5</sub>＋NaI でできるエーテル。"},
+{id:117,unit:"芳香族化合物",tags:["候補の列挙","複数の化合物"],type:SD,lv:2,
+ L:"分子式 C<sub>8</sub>H<sub>8</sub>O<sub>2</sub> の芳香族化合物 A・B・C・D があり、いずれも加水分解されない。A と B は炭酸水素ナトリウム水溶液と反応して気体を発生した。A はベンゼンの一置換体である。B・C・D はパラ位に2つの置換基をもつ。過マンガン酸カリウムで酸化すると、B からはテレフタル酸が得られた。C は塩化鉄(Ⅲ)水溶液で呈色し、ヨードホルム反応も示した。D は銀鏡反応を示したが、金属ナトリウムとは反応しなかった。",
+ q:"(1) C<sub>8</sub>H<sub>8</sub>O<sub>2</sub> で表される芳香族カルボン酸はいくつあるか。<br>(2) A・B・C・D の構造式を書け。",
+ fig:[["A：フェニル酢酸","=Bh-CH2-C_1(=8O_1)-OH_1","カルボキシ基"],["B：p-メチル安息香酸","=H3C-Bh-C_1(=8O_1)-OH_1","カルボキシ基"],["C：p-ヒドロキシアセトフェノン","=HO_1-Bh-C_2(=8O_2)-CH3_2","フェノール性 –OH","ヨードホルム陽性"],["D：p-メトキシベンズアルデヒド","=CH3-O-Bh-C_1(=8O_1)-H_1","銀鏡陽性"]],
+ a:"(1) 4種類<br>(2) A：フェニル酢酸　B：p-メチル安息香酸　C：p-ヒドロキシアセトフェノン　D：p-メトキシベンズアルデヒド　構造式は図",
+ e:"【不飽和度】(2×8＋2−8)÷2＝5。ベンゼン環で4、残り1は C=O。【(1)】フェニル酢酸と、o-・m-・p-メチル安息香酸の4種。【絞り込み】C：フェノール性 –OH（C0）と CH<sub>3</sub>CO–（C2）で炭素数が合う。D：–CHO（C1）と、残り CH<sub>3</sub>O。Na と反応しないので –OH をもたない → メトキシ基 –OCH<sub>3</sub>。"},
+{id:118,unit:"芳香族化合物",tags:["分離・抽出","複数の化合物"],type:SD,lv:2,
+ L:"サリチル酸・p-クレゾール・アニリン・ナフタレンを含むエーテル溶液を分液漏斗に入れ、次の操作をした。<br>操作1：炭酸水素ナトリウム水溶液を加えて振り混ぜ、水層①とエーテル層に分けた。<br>操作2：そのエーテル層に水酸化ナトリウム水溶液を加えて振り混ぜ、水層②とエーテル層に分けた。<br>操作3：そのエーテル層に塩酸を加えて振り混ぜ、水層③とエーテル層④に分けた。",
+ q:"(1) 分液漏斗で、エーテル層は上層・下層のどちらになるか。<br>(2) 水層①〜③とエーテル層④に含まれる化合物（塩になったものはもとの化合物）をそれぞれ答えよ。<br>(3) 水層①に塩酸を加えると析出する化合物の名称と、その水溶液に塩化鉄(Ⅲ)水溶液を加えたときの変化を答えよ。<br>(4) 水層②に二酸化炭素を十分に通じたときの変化を、理由とともに説明せよ。",
+ fig:[["①サリチル酸","=Bv(-9C_1(=8O_1)-OH_1)-3OH","NaHCO₃ と反応"],["②p-クレゾール","=H3C-Bh-OH_1","NaOH と反応"],["③アニリン","=Bh-NH2_1","塩酸と反応"],["④ナフタレン","=!.@0,-.3 .@0,.3 .@.52,-.6 .@1.04,-.3 .@1.04,.3 .@.52,.6 .@-.52,.6 .@-1.04,.3 .@-1.04,-.3 .@-.52,-.6|0=1 0-2 2=3 3-4 4=5 5-1 1-6 6=7 7-8 8=9 9-0"]],
+ a:"(1) 上層<br>(2) ①サリチル酸　②p-クレゾール　③アニリン　④ナフタレン<br>(3) サリチル酸。赤紫色になる。<br>(4) p-クレゾールが遊離する。炭酸の方が p-クレゾールより強い酸なので、弱い酸である p-クレゾールが塩から追い出されるから。",
+ e:"【順番】サリチル酸は –COOH をもつので NaHCO<sub>3</sub> と反応する。p-クレゾールは炭酸より弱い酸なので、NaOH とだけ反応する。アニリンは塩基なので塩酸と反応する。ナフタレンは中性で塩をつくらない。エーテルは揮発しやすく引火しやすいので、火気を近づけない。"},
+{id:119,unit:"芳香族化合物",tags:["元素分析","ジアゾ化","酸化・還元"],type:SD,lv:2,
+ L:"炭素・水素・窒素からなる芳香族化合物 A（分子量107）の元素分析の結果は、質量で炭素 78.5%、水素 8.4%、窒素 13.1% だった。A はベンゼンの二置換体で、塩酸に溶けた。この溶液を冷やしながら亜硝酸ナトリウム水溶液を加え、さらにナトリウムフェノキシドの水溶液を加えると、橙赤色の化合物が生じた。A のベンゼン環の水素原子1個を塩素原子に置き換えた化合物は2種類ある。A に無水酢酸を反応させて B とし、B を過マンガン酸カリウムで酸化して C とした。C を加水分解すると、酸とも塩基とも反応する化合物 D が得られた。（H＝1.0、C＝12、N＝14）",
+ q:"(1) A の分子式と名称を答えよ。<br>(2) D の名称を答えよ。<br>(3) A を直接酸化せず、先に無水酢酸と反応させる理由を説明せよ。<br>(4) D にエタノールと濃硫酸を反応させ、塩基性にして得られるエステルの構造式を書け。",
+ fig:[["A：p-トルイジン","=H3C-Bh-NH2_1","アセチル化で保護"],["B","=H3C-Bh-NH_1-C_1(=8O_1)-CH3","アミド結合"],["C","=HO_1-C_1(=8O_1)-Bh-NH-C(=8O)-CH3","–CH₃ が酸化された"],["D：p-アミノ安息香酸","=HO_1-C_1(=8O_1)-Bh-NH2_2","酸性","塩基性"],["(4) エステル","=H2N-Bh-C_1(=8O_1)-O_1-CH2-CH3","エステル結合"]],
+ a:"(1) C<sub>7</sub>H<sub>9</sub>N、p-トルイジン（4-メチルアニリン）<br>(2) p-アミノ安息香酸<br>(3) アミノ基は酸化されやすいので、酸化されにくいアミド結合に変えて保護するため。<br>(4) p-アミノ安息香酸エチル（構造式は図）",
+ e:"【分子式】107×0.785÷12＝7、107×0.084÷1.0＝9、107×0.131÷14＝1。【絞り込み】ジアゾ化されて染料になる → ベンゼン環に直接 –NH<sub>2</sub> がつく。残りは –CH<sub>3</sub>。環の H を Cl にして2種 → パラ体。【流れ】p-トルイジン → アセチル化 → –CH<sub>3</sub> を –COOH に酸化 → アミドを加水分解。D のエチルエステルはベンゾカインとよばれる局所麻酔薬。"},
+{id:124,unit:"芳香族化合物",tags:["候補の列挙","複数の化合物","酸化・還元"],type:SD,lv:3,
+ L:"分子式 C<sub>9</sub>H<sub>12</sub> の芳香族炭化水素 A・B・C・D がある。過マンガン酸カリウムで十分に酸化した後に酸性にすると、A からは安息香酸、B からはテレフタル酸が得られ、C と D からはベンゼン環に3つのカルボキシ基をもつ化合物が得られた。A を酸素で酸化し、希硫酸で分解すると、2種類の化合物 E と F が得られ、E は塩化鉄(Ⅲ)水溶液で呈色した。C と D のベンゼン環の水素原子1個を臭素原子に置き換えた化合物は、C では1種類、D では2種類ある。",
+ q:"(1) C<sub>9</sub>H<sub>12</sub> で表される芳香族炭化水素の構造異性体はいくつあるか。<br>(2) A・B・C・D の名称を答えよ。<br>(3) E・F の名称と、A から E をつくる方法の名称を答えよ。",
+ fig:[["A：クメン","=Bh-CH_1(-2CH3)-CH3","酸素で酸化される"],["B：p-エチルトルエン","=H3C-Bh-CH2-CH3"],["C：1,3,5-トリメチルベンゼン","=Bv(-8CH3)(-1H3C)-3CH3"],["D：1,2,3-トリメチルベンゼン","=Bv(-8CH3)(-7H3C)-9CH3"],["E：フェノール","=Bh-OH"],["F：アセトン","=CH3-C(=8O)-CH3"]],
+ a:"(1) 8種類<br>(2) A：クメン（イソプロピルベンゼン）　B：p-エチルトルエン　C：1,3,5-トリメチルベンゼン　D：1,2,3-トリメチルベンゼン<br>(3) E：フェノール　F：アセトン　クメン法",
+ e:"【候補】一置換体2種（プロピルベンゼン、クメン）、二置換体3種（o-・m-・p-エチルトルエン）、三置換体3種（1,2,3-、1,2,4-、1,3,5-トリメチルベンゼン）。【絞り込み】酸化後の –COOH の数＝側鎖の数。A は一置換体で、クメン法の原料になる → クメン。【置換体の数】1,3,5- は1種、1,2,3- は2種、1,2,4- は3種。"},
+{id:129,unit:"芳香族化合物",tags:["候補の列挙","複数の化合物","不飽和度"],type:SD,lv:3,
+ L:"分子式 C<sub>8</sub>H<sub>8</sub>O の芳香族化合物 A・B・C・D がある。A と B はベンゼンの一置換体、C と D はパラ位に2つの置換基をもつ。A はヨードホルム反応を示した。B と C は銀鏡反応を示した。C を過マンガン酸カリウムで酸化すると、テレフタル酸が得られた。D は塩化鉄(Ⅲ)水溶液で呈色し、臭素を付加させることができた。",
+ q:"(1) C<sub>8</sub>H<sub>8</sub>O で表される、ベンゼン環をもつアルデヒドとケトンはあわせていくつあるか。<br>(2) A・B・C・D の構造式を書け。<br>(3) A を還元した後、脱水して得られる化合物の名称を答えよ。",
+ fig:[["A：アセトフェノン","=Bh-C_1(=8O_1)-CH3_1","ヨードホルム陽性"],["B：フェニルアセトアルデヒド","=Bh-CH2-C_1(=8O_1)-H_1","銀鏡陽性"],["C：p-メチルベンズアルデヒド","=H3C-Bh-C_1(=8O_1)-H_1","銀鏡陽性"],["D：p-ヒドロキシスチレン","=HO_1-Bh-CH_2=CH2_2","フェノール性 –OH","臭素が付加"],["(3) スチレン","=Bh-CH=CH2"]],
+ a:"(1) 5種類<br>(2) A：アセトフェノン　B：フェニルアセトアルデヒド　C：p-メチルベンズアルデヒド　D：p-ヒドロキシスチレン　構造式は図<br>(3) スチレン",
+ e:"【不飽和度】(2×8＋2−8)÷2＝5。ベンゼン環で4、残り1は C=O か C=C（または環）。【(1)】アセトフェノン、フェニルアセトアルデヒド、o-・m-・p-メチルベンズアルデヒド。【絞り込み】D はフェノール性 –OH と C=C をもつ。【(3)】C<sub>6</sub>H<sub>5</sub>COCH<sub>3</sub> → C<sub>6</sub>H<sub>5</sub>CH(OH)CH<sub>3</sub> → C<sub>6</sub>H<sub>5</sub>CH=CH<sub>2</sub>。"},
+{id:130,unit:"芳香族化合物",tags:["分離・抽出","加水分解","複数の化合物"],type:SD,lv:3,
+ L:"分子式 C<sub>9</sub>H<sub>10</sub>O<sub>2</sub> の芳香族エステル A・B・C の混合物を、水酸化ナトリウム水溶液で完全に加水分解した。この反応液を、次のように分離した。<br>操作1：エーテルを加えて振り混ぜ、エーテル層から化合物 D を得た。D はベンゼンの一置換体で、金属ナトリウムと反応したが、塩化鉄(Ⅲ)水溶液では呈色しなかった。<br>操作2：残った水層に二酸化炭素を十分に通じ、エーテルで抽出して化合物 E を得た。E は塩化鉄(Ⅲ)水溶液で呈色し、ベンゼン環の水素原子1個を臭素原子に置き換えた化合物は2種類ある。<br>操作3：残った水層に塩酸を加えて酸性にし、エーテルで抽出して、芳香族カルボン酸 F を得た。D を十分に酸化しても F が得られた。<br>また、A からは F が、B からは D が、C からは E が得られることがわかっている。水層には、エタノールと酢酸（酢酸ナトリウム）も含まれていた。",
+ q:"(1) D・E・F の名称を答えよ。<br>(2) A・B・C の構造式を書け。<br>(3) 操作2で E だけがエーテル層に移り、F が移らない理由を説明せよ。",
+ fig:[["A：安息香酸エチル","=Bh-C_1(=8O_1)-O_1-CH2-CH3","エステル結合"],["B：酢酸ベンジル","=CH3-C_1(=8O_1)-O_1-CH2-Bh","エステル結合"],["C：酢酸 p-クレジル","=CH3-C_1(=8O_1)-O_1-Bh-CH3","エステル結合"],["D：ベンジルアルコール","=Bh-CH2-OH"],["E：p-クレゾール","=H3C-Bh-OH"],["F：安息香酸","=Bh-C(=8O)-OH"]],
+ a:"(1) D：ベンジルアルコール　E：p-クレゾール　F：安息香酸<br>(2) A：安息香酸エチル　B：酢酸ベンジル　C：酢酸 p-クレジル　構造式は図<br>(3) 酸の強さがカルボン酸＞炭酸＞フェノール類なので、二酸化炭素を通じると、E は塩から遊離して水に溶けにくくなるが、F はナトリウム塩（イオン）のまま水層に残るから。",
+ e:"【D】中性で Na と反応する一置換体。酸化すると安息香酸（C7）になる → ベンジルアルコール（C7）。【E】呈色 → フェノール類。残る酸は酢酸（C2）なので、E は C7 のクレゾール。環の H を1個置き換えて2種 → パラ体。【組み合わせ】A：安息香酸（C7）＋エタノール（C2）、B：酢酸（C2）＋ C7、C：酢酸（C2）＋ C7。エタノールは水によく溶けるので、おもに水層に残る。"},
+{id:131,unit:"芳香族化合物",tags:["元素分析","加水分解"],type:SD,lv:3,
+ L:"炭素・水素・窒素・酸素からなる中性の化合物 A（分子量211）は、ベンゼン環を2つもつ。元素分析の結果は、質量で炭素 79.6%、水素 6.2%、窒素 6.6%、酸素 7.6% だった。A に塩酸を加えて長時間加熱した後、冷やしてからエーテルで抽出すると、エーテル層から化合物 B が得られた。B はトルエンを過マンガン酸カリウムで酸化しても得られる。残った水層を水酸化ナトリウム水溶液で塩基性にし、エーテルで抽出すると、化合物 C が得られた。C はジアゾ化でき、C のベンゼン環の水素原子1個を塩素原子に置き換えた化合物は2種類ある。（H＝1.0、C＝12、N＝14、O＝16）",
+ q:"(1) A の分子式を求めよ。<br>(2) B・C の名称を答えよ。<br>(3) A の構造式を書け。<br>(4) 加水分解の直後に、C が水層に含まれていた理由を説明せよ。<br>(5) A の異性体 A′ を加水分解すると、アニリンとカルボン酸 D が得られた。D を過マンガン酸カリウムで酸化すると、テレフタル酸になった。A′ の構造式を書け。",
+ fig:[["A","=Bh-C_1(=8O_1)-NH_1-Bh-CH3","アミド結合"],["A′","=H3C-Bh-C_1(=8O_1)-NH_1-Bh","アミド結合"],["B：安息香酸","=Bh-C(=8O)-OH"],["C：p-トルイジン","=H3C-Bh-NH2"],["D：p-メチル安息香酸","=H3C-Bh-C(=8O)-OH"]],
+ a:"(1) C<sub>14</sub>H<sub>13</sub>NO<br>(2) B：安息香酸　C：p-トルイジン（4-メチルアニリン）<br>(3) 安息香酸と p-トルイジンのアミド（構造式は図）<br>(4) C は塩基性のアミノ基をもち、塩酸と反応して水に溶ける塩酸塩になっていたから。<br>(5) p-メチル安息香酸とアニリンのアミド（構造式は図）",
+ e:"【分子式】211×0.796÷12＝14、211×0.062÷1.0＝13、211×0.066÷14＝1、211×0.076÷16＝1。【絞り込み】加水分解で酸とアミン → アミド。B は安息香酸 C<sub>7</sub>H<sub>6</sub>O<sub>2</sub>。C は C<sub>14</sub>H<sub>13</sub>NO＋H<sub>2</sub>O−C<sub>7</sub>H<sub>6</sub>O<sub>2</sub>＝C<sub>7</sub>H<sub>9</sub>N。ジアゾ化でき、環の H を Cl にして2種 → p-トルイジン。【A′】酸の側に –CH<sub>3</sub> がある p-メチル安息香酸とアニリンのアミド。"},
+/* ---------- エステル・カルボン酸 ---------- */
+{id:114,unit:"エステル・カルボン酸",tags:["元素分析","異性体","複数の化合物"],type:SD,lv:2,
+ L:"炭素・水素・酸素からなる化合物 A と B は互いに異性体で、分子量はどちらも116である。A 5.80 g を完全燃焼させると、二酸化炭素 8.80 g と水 1.80 g が生じた。A も B も炭酸水素ナトリウム水溶液と反応して気体を発生し、触媒を用いて水素を付加させると、同じ化合物 C になった。A を約 160 ℃に加熱すると脱水して化合物 D になったが、B はこの温度では変化しなかった。（H＝1.0、C＝12、O＝16）",
+ q:"(1) A の分子式を求めよ。<br>(2) A・B・C・D の名称を答えよ。<br>(3) A 2.90 g がすべて D に変化したとき、生じる水の質量を求めよ。<br>(4) A の方が B より融点が低い理由を、水素結合に着目して説明せよ。",
+ fig:[["A：マレイン酸（シス形）","=C(-7HOOC)(-1H)=C(-9COOH)-3H"],["B：フマル酸（トランス形）","=C(-7HOOC)(-1H)=C(-9H)-3COOH"],["C：コハク酸","=HO-C(=8O)-CH2-CH2-C(=8O)-OH"],["D：無水マレイン酸（五員環）","=!HC@0,-.6 HC@0,.6 C@1.2,-.95 O@2.05,0 C@1.2,.95 O@1.2,-1.9 O@1.2,1.9|0=1 0-2 2-3 3-4 4-1 2=5 4=6"]],
+ a:"(1) C<sub>4</sub>H<sub>4</sub>O<sub>4</sub>　<br>(2) A：マレイン酸　B：フマル酸　C：コハク酸　D：無水マレイン酸<br>(3) 0.450 g<br>(4) A はシス形で、2つのカルボキシ基が近いため分子内で水素結合をつくり、その分だけ分子間の水素結合が少なくなるから。",
+ e:"【分子式】C：8.80×12/44＝2.40 g（0.200 mol）、H：1.80×2/18＝0.200 g（0.200 mol）、O：5.80−2.40−0.200＝3.20 g（0.200 mol）。組成式 CHO（29）、116÷29＝4。【(3)】2.90÷116＝0.0250 mol、×18＝0.450 g。【性質の比較】マレイン酸（融点約 133 ℃）は極性が大きく水によく溶け、フマル酸（約 300 ℃、封管中）は水に溶けにくい。"},
+{id:115,unit:"エステル・カルボン酸",tags:["複数の化合物","加水分解"],type:SD,lv:2,
+ L:"分子式 C<sub>4</sub>H<sub>6</sub>O<sub>2</sub> の鎖式のエステル A・B・C がある。いずれも臭素水を脱色した。加水分解すると、次の結果が得られた。<br>A：酢酸と、銀鏡反応を示す中性の化合物 D が得られた。<br>B：臭素水を脱色するカルボン酸 E と、メタノールが得られた。<br>C：銀鏡反応を示すカルボン酸と、臭素水を脱色する第一級アルコール G が得られた。",
+ q:"(1) A・B・C の構造式を書け。<br>(2) A の加水分解で、アルコールではなく D が得られた理由を説明せよ。<br>(3) A を付加重合させ、得られた高分子を水酸化ナトリウムでけん化して得られる高分子の名称を答えよ。",
+ fig:[["A：酢酸ビニル","=CH3-C(=8O)-O-CH_1=CH2_1","加水分解で CH₃CHO に"],["B：アクリル酸メチル","=CH2_1=CH_1-C(=8O)-O-CH3","C=C"],["C：ギ酸アリル","=H_1-C_1(=8O_1)-O-CH2-CH=CH2","ギ酸由来"],["D：アセトアルデヒド","=CH3-C(=8O)-H"],["(3) ポリビニルアルコール","=[*-CH2-CH(-2OH)-*"]],
+ a:"(1) A：酢酸ビニル　B：アクリル酸メチル　C：ギ酸アリル　構造式は図<br>(2) 加水分解で生じるビニルアルコール CH<sub>2</sub>=CH–OH は不安定で、すぐにアセトアルデヒド（D）に変わるから。<br>(3) ポリビニルアルコール",
+ e:"【不飽和度】(2×4＋2−6)÷2＝2。エステルの C=O で1、C=C で1。【絞り込み】A：酢酸（C2）＋ C2 の –CH=CH<sub>2</sub> → 酢酸ビニル。B：メタノール（C1）＋ C3 の不飽和カルボン酸 → アクリル酸メチル。C：ギ酸（C1）＋ C3 の不飽和アルコール → 第一級で安定なのは 2-プロペン-1-オール（アリルアルコール）。C=C に直接 –OH がつくとカルボニル化合物に変わる。"},
+{id:120,unit:"エステル・カルボン酸",tags:["加水分解","異性体","計算"],type:SD,lv:2,
+ L:"油脂 A 1 mol を完全に加水分解すると、グリセリン 1 mol と、炭素数がすべて18の脂肪酸 B・C・D が 1 mol ずつ得られた。水素を付加させると、B は反応せず、C 1 mol には水素 1 mol、D 1 mol には水素 2 mol が付加した。（H＝1.0、C＝12、O＝16）",
+ q:"(1) B・C・D の示性式を答えよ。<br>(2) 油脂 A の分子量を求めよ。<br>(3) 油脂 A 4.42 g に完全に付加する水素の、0 ℃、1.013×10<sup>5</sup> Pa での体積〔mL〕を求めよ。<br>(4) 油脂 A として考えられる構造異性体は何種類あるか（C=C の位置と立体は考えない）。",
+ fig:[["油脂 A の一例（C* は不斉炭素）","=CH2(-O-C(=8O)-C17H35)--2C^*H(-O-C(=8O)-C17H33)--2CH2-O-C(=8O)-C17H31"]],
+ a:"(1) B：C<sub>17</sub>H<sub>35</sub>COOH　C：C<sub>17</sub>H<sub>33</sub>COOH　D：C<sub>17</sub>H<sub>31</sub>COOH<br>(2) 884<br>(3) 336 mL<br>(4) 3種類",
+ e:"(1) 飽和脂肪酸は C<sub>n</sub>H<sub>2n+1</sub>COOH で、C=C が1つ増えるごとに H が2個減る。(2) 分子量は B 284、C 282、D 280。92＋284＋282＋280−18×3＝884。(3) A は 4.42÷884＝0.00500 mol、水素は3倍の 0.0150 mol、×22.4 L。(4) グリセリンの中央の –OH に B・C・D のどれが結合するかで決まる。どの場合も両端の脂肪酸が異なるので、中央の C は不斉炭素原子になる。"},
+{id:122,unit:"エステル・カルボン酸",tags:["元素分析","候補の列挙","異性体"],type:SD,lv:3,
+ L:"炭素・水素・酸素からなる化合物 A（分子量134）6.70 g を完全燃焼させると、二酸化炭素 8.80 g と水 2.70 g が生じた。A 1 mol は、十分な量の炭酸水素ナトリウムと反応して二酸化炭素 2 mol を発生した。A は不斉炭素原子を1つもち、無水酢酸と反応してエステルを生じた。A を加熱して脱水させると、互いにシス・トランス異性体の関係にある B と C が得られた。B はさらに分子内で脱水して、酸無水物になった。（H＝1.0、C＝12、O＝16）",
+ q:"(1) A の分子式を求めよ。<br>(2) A の構造式を書け。<br>(3) B・C の名称を答えよ。<br>(4) C に酸を触媒として水を付加させて得られる A は、旋光性を示さない。その理由を説明せよ。",
+ fig:[["A：リンゴ酸","=HO-C(=8O)-C^*H_1(-2OH)-CH2-C(=8O)-OH","不斉炭素"],["B：マレイン酸（シス形）","=C(-7HOOC)(-1H)=C(-9COOH)-3H"],["C：フマル酸（トランス形）","=C(-7HOOC)(-1H)=C(-9H)-3COOH"]],
+ a:"(1) C<sub>4</sub>H<sub>6</sub>O<sub>5</sub>　<br>(2) リンゴ酸（構造式は図）<br>(3) B：マレイン酸　C：フマル酸<br>(4) 1組の鏡像異性体が等しい量だけ生じ、旋光性が互いに打ち消し合うから。",
+ e:"【分子式】C：2.40 g（0.200 mol）、H：0.300 g（0.300 mol）、O：6.70−2.40−0.300＝4.00 g（0.250 mol）。4：6：5 → C<sub>4</sub>H<sub>6</sub>O<sub>5</sub>（134）。【絞り込み】–COOH が2つ（C2、O4）、–OH が1つ。残りの C2 に付ける候補は、HOOC–CH(OH)–CH<sub>2</sub>–COOH、HOOC–C(OH)(CH<sub>3</sub>)–COOH、HOOC–CH(CH<sub>2</sub>OH)–COOH の3つ。不斉炭素をもつのは1つ目だけ。【(4)】等量の混合物をラセミ体という。"},
+{id:123,unit:"エステル・カルボン酸",tags:["異性体","加水分解"],type:SD,lv:3,
+ L:"化合物 A（分子式 C<sub>3</sub>H<sub>6</sub>O<sub>3</sub>）は不斉炭素原子をもつヒドロキシ酸で、2分子の A から水2分子が取れると、環状の化合物 B（分子式 C<sub>6</sub>H<sub>8</sub>O<sub>4</sub>）が生じた。化合物 C（分子式 C<sub>4</sub>H<sub>8</sub>O<sub>3</sub>）は枝分かれのない炭素鎖の両端に官能基をもつヒドロキシ酸で、加熱すると分子内で水1分子が取れ、環状の化合物 D が生じた。B と D は炭酸水素ナトリウム水溶液とは反応しなかった。",
+ q:"(1) A の名称を答えよ。<br>(2) B の環をつくる原子の数と、B がもつ結合の名称を答えよ。<br>(3) C の構造式と D の分子式を書き、D の環をつくる原子の数を答えよ。<br>(4) B には、立体異性体がいくつあるか。<br>(5) B を開環重合させると得られる高分子の名称と、その特徴を答えよ。",
+ fig:[["A：乳酸","=CH3-C^*H_1(-2OH)-C(=8O)-OH","不斉炭素"],["B：ラクチド","=!O_1@0,-1.3 C_1@1.13,-.65 C^*H@1.13,.65 O_2@0,1.3 C_2@-1.13,.65 HC^*@-1.13,-.65 O@2.1,-1.2 CH3@2.25,1.2 O@-2.1,1.2 H3C@-2.25,-1.2|0-1 1-2 2-3 3-4 4-5 5-0 1=6 2-7 4=8 5-9","エステル結合","エステル結合"],["C","=HO-CH2-CH2-CH2-C(=8O)-OH"],["D（五員環）","=!O_1@0,-1.15 C_1@1.1,-.35 CH2@.7,.95 H2C@-.7,.95 H2C@-1.1,-.35 O@2.05,-.65|0-1 1-2 2-3 3-4 4-0 1=5","エステル結合"],["(5) ポリ乳酸","=[*-O-CH(-2CH3)-C(=8O)-*"]],
+ a:"(1) 乳酸<br>(2) 6個、エステル結合<br>(3) C の構造式は図、D：C<sub>4</sub>H<sub>6</sub>O<sub>2</sub>、5個<br>(4) 3種類<br>(5) ポリ乳酸。微生物によって分解される（生分解性高分子）。",
+ e:"【(2)】B は –O–CH(CH<sub>3</sub>)–CO–O–CH(CH<sub>3</sub>)–CO– の環で、環の原子は C 4個と O 2個（ラクチド）。【(3)】分子内のエステルをラクトンという。環は C 4個と O 1個の五員環で、安定なためできやすい。【(4)】不斉炭素原子が2つあり、L-乳酸2つ、D-乳酸2つ、L と D が1つずつ（メソ形。分子内に対称の中心があるため旋光性を示さない）の3種類。"},
+{id:128,unit:"エステル・カルボン酸",tags:["加水分解","複数の化合物","計算"],type:SD,lv:3,
+ L:"分子式 C<sub>8</sub>H<sub>12</sub>O<sub>4</sub> の鎖式の化合物 A（分子量172）は、臭素水を脱色した。A 1.72 g を完全に加水分解するには、水酸化ナトリウム 0.80 g が必要だった。加水分解後に酸性にすると、2価カルボン酸 B と、アルコール C・D が得られた。B の分子式は C<sub>4</sub>H<sub>4</sub>O<sub>4</sub> で、160 ℃に加熱しても変化しなかった。C はヨードホルム反応を示さず、D はヨードホルム反応を示した。C の炭素数は D より少ない。（NaOH の式量40）",
+ q:"(1) A 1分子に含まれるエステル結合の数を求めよ。<br>(2) B の名称を答えよ。<br>(3) C・D の名称を答えよ。<br>(4) A の構造式を、シス・トランスがわかるように書け。",
+ fig:[["A（トランス形）","=C(-1H)(-7C_1(=8O_1)-4O_1-4H3C)=C(-9H)-3C_2(=2O_2)-O_2-CH(-2CH3)-CH3","エステル結合","エステル結合"],["B：フマル酸","=C(-7HOOC)(-1H)=C(-9H)-3COOH"],["C：メタノール","=CH3-OH"],["D：2-プロパノール","=CH3-CH(-2OH)-CH3"]],
+ a:"(1) 2個<br>(2) フマル酸<br>(3) C：メタノール　D：2-プロパノール<br>(4) フマル酸のメチルエステル・イソプロピルエステル（トランス形、構造式は図）",
+ e:"【(1)】A は 0.0100 mol、NaOH は 0.0200 mol。【(2)】C<sub>4</sub>H<sub>4</sub>O<sub>4</sub> の不飽和ジカルボン酸のうち、加熱で脱水しない → トランス形のフマル酸（マレイン酸は約 160 ℃で酸無水物になる）。【(3)】C と D の炭素数の合計は 8−4＝4。C の炭素数の方が少ないので、C が1、D が3。C<sub>3</sub> のアルコールでヨードホルム陽性なのは 2-プロパノール。もし C と D が同じアルコールなら、どちらもエタノールになる。"},
+/* ---------- ペプチドの配列 ---------- */
+{id:125,unit:"ペプチドの配列",tags:["検出反応","酵素・触媒"],type:SD,lv:3,
+ L:"鎖状のペンタペプチド X は、グリシン・アラニン・リシン・フェニルアラニン・システインが1つずつ結合している。酵素Ⅰはリシンのカルボキシ基側、酵素Ⅱはフェニルアラニンのカルボキシ基側のペプチド結合だけを切る。<br>実験1：X を酵素Ⅰで切ると、ジペプチド P とトリペプチド Q が得られた。P を構成するアミノ酸は、どちらも不斉炭素原子をもっていた。<br>実験2：Q はキサントプロテイン反応を示した。また、Q を水酸化ナトリウム水溶液と加熱した後に酢酸鉛(Ⅱ)水溶液を加えると、黒色沈殿が生じた。<br>実験3：X を酵素Ⅱで切ると、アミノ酸 Y とテトラペプチドが得られた。",
+ q:"(1) Y の名称を答えよ。<br>(2) X のアミノ酸配列を、アミノ基側の末端から順に答えよ。<br>(3) この5種類のアミノ酸を1つずつ使った鎖状のペンタペプチドは、X を含めて何種類考えられるか。<br>(4) P と Q のうち、ビウレット反応を示すものを選べ。",
+ fig:[["X","Ala–Lys[[–|酵素Ⅰ]]Gly–Phe[[–|酵素Ⅱ]]Cys"],["Y：システイン","=H2N-CH(-2CH2-SH_1)-C(=8O)-OH","硫黄を含む"]],
+ a:"(1) システイン<br>(2) アラニン−リシン−グリシン−フェニルアラニン−システイン<br>(3) 120種類<br>(4) Q",
+ e:"【P】酵素Ⅰはリシンの後ろで切るので、P と Q のうち前半にある方の末端がリシン。Q はフェニルアラニン（ベンゼン環）とシステイン（硫黄）を含む。グリシンは不斉炭素をもたないので P には含まれない → P はアラニン−リシン、Q はグリシン・フェニルアラニン・システイン。Q が前だとすると、リシンの後ろに切るところがなく、Q と P に分かれない。【Q】酵素Ⅱでアミノ酸が1つだけ外れる → フェニルアラニンは後ろから2番目 → 最後はシステイン。【(3)】5!＝120。【(4)】ペプチド結合を2つもつのは Q。"},
+/* ---------- 糖の結合位置 ---------- */
+{id:126,unit:"糖の結合位置",tags:["計算"],type:SD,lv:3,
+ L:"アミロペクチンは、α-グルコースが 1,4-グリコシド結合でつながった鎖のところどころに、1,6-グリコシド結合による枝分かれをもつ。アミロペクチンのすべてのヒドロキシ基をメチル化して –OCH<sub>3</sub> とした後、希硫酸でグリコシド結合だけを加水分解すると、化合物 A（分子量236）0.236 g、化合物 B（分子量222）3.996 g、化合物 C（分子量208）0.208 g が得られた。グルコースの分子量は180で、還元末端の影響は無視する。",
+ q:"(1) A・B・C は、それぞれグルコース1分子あたり何個のメチル基がついたものか。<br>(2) A・B・C は、もとの分子のどの部分にあったグルコース単位からできたものか。<br>(3) このアミロペクチンでは、平均してグルコース単位何個につき1か所の枝分かれがあるか。<br>(4) このアミロペクチンの平均分子量が 3.24×10<sup>5</sup> のとき、1分子に含まれる枝分かれは平均何か所か。",
+ fig:[["C のもとの単位","1位・4位・[[6位|枝分かれ]]が結合に使われる → [[2・3位|だけがメチル化]]"]],
+ a:"(1) A：4個　B：3個　C：2個<br>(2) A：枝の先端（非還元末端）　B：1,4-結合だけでつながった鎖の途中　C：枝分かれの部分<br>(3) 20個<br>(4) 100か所",
+ e:"【(1)】–OH が –OCH<sub>3</sub> になると14増える。(236−180)÷14＝4、(222−180)÷14＝3、(208−180)÷14＝2。【(2)】グリコシド結合に使われていた –OH はメチル化されない。C は 1・4・6 位が結合に使われていたので、2・3 位だけがメチル化された。【(3)】物質量は A 0.00100、B 0.0180、C 0.00100 mol で、1：18：1。合計20個につき枝分かれ1か所。【(4)】繰り返し単位 C<sub>6</sub>H<sub>10</sub>O<sub>5</sub> は162なので、3.24×10<sup>5</sup>÷162＝2000個、2000÷20＝100。"},
+/* ---------- 総合 ---------- */
+{id:132,unit:"総合",tags:["候補の列挙","複数の化合物"],type:SD,lv:3,
+ L:"ある分析法を用いると、分子中に「環境の異なる炭素原子」が何種類あるかがわかる。分子の対称性によって区別できない炭素原子は、まとめて1種類と数える。たとえば、プロパン CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>3</sub> は2種類、ベンゼンは1種類である。この方法で次の結果を得た。<br>芳香族炭化水素 A・B（分子式 C<sub>8</sub>H<sub>10</sub>）：A は3種類、B は4種類。<br>化合物 C・D（分子式 C<sub>4</sub>H<sub>10</sub>O）：どちらも2種類。C は金属ナトリウムと反応したが、D は反応しなかった。<br>エステル E（分子式 C<sub>4</sub>H<sub>8</sub>O<sub>2</sub>）：3種類。",
+ q:"(1) エチルベンゼンの環境の異なる炭素原子は何種類か。<br>(2) A・B の名称を答えよ。<br>(3) C・D の名称を答えよ。<br>(4) E の構造式を書け。",
+ fig:[["A：p-キシレン（炭素は3種類）","=H3C-Bh-CH3"],["B：o-キシレン（炭素は4種類）","=Bv(-9CH3)-3CH3"],["C：2-メチル-2-プロパノール","=CH3-C(-8CH3)(-2OH)-CH3"],["D：ジエチルエーテル","=CH3-CH2-O-CH2-CH3"],["E：ギ酸イソプロピル","=H_1-C_1(=8O_1)-O-CH(-2CH3)-CH3","ギ酸の部分"]],
+ a:"(1) 6種類<br>(2) A：p-キシレン　B：o-キシレン<br>(3) C：2-メチル-2-プロパノール　D：ジエチルエーテル<br>(4) ギ酸イソプロピル（構造式は図）",
+ e:"【(1)】–CH<sub>3</sub>、–CH<sub>2</sub>–、環の C が4種類（置換基のついた C、オルト位、メタ位、パラ位）。【(2)】p-：CH<sub>3</sub>、CH<sub>3</sub> のついた C、残り4個の C で3種類。o-：4種類。m-：5種類。【(3)】C：(CH<sub>3</sub>)<sub>3</sub>C–OH は CH<sub>3</sub>（3個同等）と中心の C。D：CH<sub>3</sub>CH<sub>2</sub>–O–CH<sub>2</sub>CH<sub>3</sub> は左右対称。【(4)】ギ酸プロピル・酢酸エチル・プロピオン酸メチルは、どれも4種類。ギ酸イソプロピルは2つの –CH<sub>3</sub> が同等なので3種類。"},
+];
+RAW2.forEach(d => { d.field = "構造決定"; d.q = `<span class="lead">${d.L}</span>${d.q}`; LEVEL[d.id] = d.lv; DB.push(d); });
+
+const LV = {1:["★","超頻出","これがわからないとまずい"],2:["★★","頻出","理解できていれば十分"],3:["★★★","発展","難関大で差がつく"]};
+DB.forEach(d => { d.level = LEVEL[d.id] || 2; });
+const lvBadge = d => `<span class="lv lv${d.level}" title="${LV[d.level][2]}">${LV[d.level][0]}<small>${LV[d.level][1]}</small></span>`;
+
+/* ===================== 出題の選び方 ===================== */
+// 出題範囲からランダムに5問を選ぶ。選んだ5問は「出題し直す」まで固定（問題と解答解説が必ず一致する）
+const rnd = n => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch(e) { return Math.floor(Math.random() * n); } };
+let current = [];
+let disabled = new Set();
+try { disabled = new Set(JSON.parse(localStorage.getItem("orgl-disabled") || "[]")); } catch(e) {}
+function saveDisabled(){ try { localStorage.setItem("orgl-disabled", JSON.stringify([...disabled])); } catch(e) {} }
+
+/* 分類の階層：分野 → 単元、それとは別にタグ */
+const FIELDS = ["有機化学", "構造決定"];
+DB.forEach(d => { if (!FIELDS.includes(d.field)) FIELDS.push(d.field); });
+const UNIT_ORDER = ["金属Na・酸と塩基", "呈色・沈殿反応", "還元性（銀鏡・フェーリング）", "酸化・脱水", "加水分解", "付加・不飽和", "抽出・分離", "異性体・立体", "糖", "アミノ酸・タンパク質", "油脂・セッケン", "核酸", "高分子", "合成・実験", "構造の推定（総合）", "アルコール・カルボニル", "エステル・カルボン酸", "炭化水素", "芳香族化合物", "ペプチドの配列", "糖の結合位置", "総合"];
+const uIdx = u => { const i = UNIT_ORDER.indexOf(u); return i < 0 ? 999 : i; };
+const unitsOf = f => [...new Set(DB.filter(d => d.field === f).map(d => d.unit))].sort((a, b) => uIdx(a) - uIdx(b));
+const ALLTAGS = [...new Set(DB.flatMap(d => d.tags))];
+
+/* 出題範囲（キー例："f:理論化学" "u:化学結合" "t:極性"） */
+let sel = new Set(), selLv = new Set();
+try { sel = new Set(JSON.parse(localStorage.getItem("orgl-scope") || "[]")); } catch(e) {}
+sel.forEach(k => { if (k.startsWith("t:") && !ALLTAGS.includes(k.slice(2))) sel.delete(k); }); // なくなったタグの選択は外す
+try { selLv = new Set(JSON.parse(localStorage.getItem("orgl-level") || "[]")); } catch(e) {}
+function saveLv(){ try { localStorage.setItem("orgl-level", JSON.stringify([...selLv])); } catch(e) {} }
+function saveSel(){ try { localStorage.setItem("orgl-scope", JSON.stringify([...sel])); } catch(e) {} }
+const matches = (d, k) => k === "f:" + d.field || k === "u:" + d.unit || d.tags.some(t => k === "t:" + t);
+const inScope = d => !disabled.has(d.id) && (d.field !== "構造決定" || [...sel].some(k => matches(d, k))) && (selLv.size === 0 || selLv.has(d.level)) && (sel.size === 0 || [...sel].some(k => matches(d, k)));
+function reshuffle(){
+  const pool = DB.filter(inScope);
+  for (let i = pool.length - 1; i > 0; i--){ const j = rnd(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  current = pool.slice(0, count).map(d => d.id);
+  try { localStorage.setItem("orgl-current", JSON.stringify(current)); } catch(e) {}
+}
+function pick(){
+  return current.map(id => DB.find(d => d.id === id)).filter(d => d && inScope(d));
+}
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ===================== 構造式の描画 ===================== */
+// 高校の教科書と同じ書き方：炭素も水素も文字で書き、結合を線でつなぐ（ベンゼン環だけは六角形で書く）。
+// 【鎖】 CH3-CH(-2OH)-C(=8O)-OH のように書く。- = # は単・二重・三重結合。( ) は枝分かれ。
+//   結合の後の数字は向きで、テンキーの並びと同じ（8 上、2 下、4 左、6 右、7・9・1・3 は斜め。省略すると右）。
+//   Bh・Bv はベンゼン環（Bh は左右に、Bv は上下に頂点がある）。Q7・R7 は (CH2)7。* は高分子のつなぎ目。-- は長い結合。
+// 【環】 ! で始め、原子@x,y を並べ、| の後に結合を「番号-番号」で書く（~ は水素結合の点線）。. は六角形の頂点の炭素。
+// 【糖】 % で始める。p は六員環、f は五員環。続く文字は –OH の向き（u 上、d 下、大文字は糖どうしの結合）。
+//   F は環を上下に、M は左右に裏返して書く。
+const MOLK = 1.35, UNIT = 26, RB = 15.6, INK = "#222222"; // MOLK：構造式の縮尺（全化合物で共通）
+const ECOL = {O: "#d0321f", N: "#1f6fc0", Cl: "#0f7d63", Br: "#8a4b12"};
+const GW = {C: 8.67, H: 8.67, O: 9.33, N: 8.67, S: 8, R: 8.67, P: 8, Cl: 11.33, Br: 12, Na: 15.34, "(": 4, ")": 4};
+function mkLabel(t){
+  if (t === "*" || t === "." || t === "Bh" || t === "Bv") return {t, l: 0, r: 0, h: 0, runs: []};
+  let runs = [], m;
+  if ((m = t.match(/^([QR])(\d+)$/))) runs = [["("], ["C"], ["H"], ["2", "sub"], [")"], [m[2], "sub"]];
+  else if ((m = t.match(/^R([abcd])$/))) runs = [["R"], [String("abcd".indexOf(m[1]) + 1), "sup"]];
+  else if (/[ぁ-龠]/.test(t)) return {t, l: t.length * 6, r: t.length * 6, h: 6, runs: [[t]], xs: [0], w: t.length * 12};
+  else runs = (t.match(/Cl|Br|Na|[A-Z]|\d+|\^./g) || []).map(s => /\d/.test(s) ? [s, "sub"] : s[0] === "^" ? [s[1], "sup"] : [s]);
+  let w = 0; const xs = runs.map(([s, k]) => { const x = w; w += k ? s.length * 4.6 : GW[s]; return x; });
+  // 結合がつく原子：H や O2N で始まる書き方（HO、H2N、H3C、HOOC、O2N）は最後の原子、それ以外は最初の原子
+  const heavy = runs.map((r, i) => /^(Cl|Br|Na|[CONSPR])$/.test(r[0]) ? i : -1).filter(i => i >= 0);
+  const i = !heavy.length ? 0 : /^(H.|O2N|R\d)/.test(t) ? heavy[heavy.length - 1] : heavy[0];
+  const a = xs[i] + (GW[runs[i][0]] || 0) / 2;
+  if (/^R\d/.test(t)) return {t, l: w - 8, r: 8, h: 6.5, runs, xs, w};
+  return {t, l: a, r: w - a, h: 6, runs, xs, w};
+}
+// 原子の中心から向き (ux, uy) に進んで、文字の枠を出るまでの距離
+function exitLen(n, ux, uy){
+  if (n.t === "Bh" || n.t === "Bv") return RB;
+  if (!n.runs.length) return 0;
+  const p = 1.8, tx = ux > 1e-6 ? (n.r + p) / ux : ux < -1e-6 ? (n.l + p) / -ux : 1e9, sb = uy > 0 && ux > .2 && n.runs.length > 1 && n.runs[n.runs.length - 1][1] === "sub" ? 2.5 : 0, ty = Math.abs(uy) > 1e-6 ? (n.h + sb + p) / Math.abs(uy) : 1e9;
+  return Math.min(tx, ty);
+}
+function parseChain(s){
+  const N = [], B = []; let i = 0;
+  const atom = () => { const m = /^(\*|(?:[QR]\d+|R[abcd]|B[hv]|(?:[A-Z][a-z]?\d*|\^[+−*′])+))(?:_(\d))?/.exec(s.slice(i)); if (!m) throw new Error("構造式の書き方: " + s); i += m[0].length; N.push(Object.assign(mkLabel(m[1]), {g: +m[2] || 0})); return N.length - 1; };
+  const DEG = {6: 0, 9: 45, 8: 90, 7: 135, 4: 180, 1: 225, 2: 270, 3: 315};
+  function chain(prev){
+    while (i < s.length && s[i] !== ")"){
+      if (s[i] === "("){ i++; chain(prev); i++; continue; }
+      const m = /^(--|[-=# ])([1-9])?/.exec(s.slice(i)); i += m[0].length;
+      const d = +(m[2] || 6), k = atom(), a = N[prev], b = N[k];
+      let g = DEG[d];
+      const ring = [a.t, b.t].find(t => /^B[hv]$/.test(t));
+      if (g % 90 && ring){ const q = ring === "Bv" ? 30 : 60; g = {9: q, 7: 180 - q, 1: 180 + q, 3: 360 - q}[d]; }
+      const ux = Math.cos(g * Math.PI / 180), uy = -Math.sin(g * Math.PI / 180);
+      const L = m[1] === " " ? 1 : exitLen(a, ux, uy) + (m[1] === "--" ? 36 : 12) + exitLen(b, -ux, -uy);
+      b.x = a.x + (m[1] === " " ? a.r + 6 + b.l : ux * L); b.y = a.y + uy * L;
+      if (m[1] !== " ") B.push({a: prev, b: k, o: {"-": 1, "--": 1, "=": 2, "#": 3}[m[1]]});
+      prev = k;
+    }
+  }
+  const f = atom(); N[f].x = N[f].y = 0; chain(f);
+  return {N, B};
+}
+function parseRing(s){
+  const [p, q] = s.slice(1).split("|");
+  const N = p.trim().split(/\s+/).map(t => { const [l, c] = t.split("@"), [n, g] = l.split("_"), [x, y] = c.split(",").map(Number); return Object.assign(mkLabel(n), {x: x * UNIT, y: y * UNIT, g: +g || 0}); });
+  const B = q.trim().split(/\s+/).map(t => { const m = /^(\d+)([-=~])(\d+)$/.exec(t); return {a: +m[1], b: +m[3], o: m[2] === "=" ? 2 : m[2] === "~" ? 0 : 1}; });
+  return {N, B};
+}
+function parseSugar(s){
+  const N = [], B = [], V = .95, link = [], SX = s.includes("/") ? .84 : 1; // 二糖は横幅を少し詰める
+  const add = (l, x, y) => N.push(Object.assign(mkLabel(l), {x: x * UNIT * SX, y: y * UNIT})) - 1;
+  const bond = (a, b, w) => B.push({a, b, o: 1, w});
+  let ox = 0;
+  s.slice(1).split("/").forEach((u, k) => {
+    const six = u[0] === "p", ups = u.slice(1).replace(/[FM\]]/g, ""), F = /F/.test(u), M = /M/.test(u);
+    // 環の炭素（六員環は C1〜C5、五員環は C2〜C5）と O の位置
+    const P = six ? [[2.1, 0], [1.05, 1.35], [-1.05, 1.35], [-2.1, 0], [-1.05, -1.35]] : [[1.7, 0], [.95, 1.2], [-.95, 1.2], [-1.7, 0]];
+    const hw = six ? 2.1 : 1.7; if (k) ox += hw + 2.4;
+    const X = x => ox + (M ? -x : x), Y = y => F ? -y : y;
+    const O = add("O", X(six ? 1.05 : 0), Y(six ? -1.35 : -1.25)), C = P.map(([x, y]) => add("C", X(x), Y(y)));
+    C.forEach((c, i) => { if (i) bond(C[i - 1], c, F ? (i === C.length - 1 ? 2 : 1) : (six && i === 4 ? 1 : 2)); });
+    bond(C[C.length - 1], O, F ? 2 : 1); bond(O, C[0], F ? 2 : 1);
+    P.forEach(([px, py], i) => {
+      const last = i === C.length - 1, ch = ups[i] || "u";
+      const up = (/u/i.test(ch) ? -1 : 1) * (F ? -1 : 1) * (M ? -1 : 1), x = X(px), y = Y(py), rx = x - ox;
+      const put = (l, dir) => {
+        const inner = y * dir < 0 && Math.abs(y) > .1, left = Math.abs(rx) > 1.5 ? rx < 0 : inner && rx > 0;
+        const t = l === "OH" ? (left ? "HO" : "OH") : l === "CH2OH" ? (left ? "HOCH2" : "CH2OH") : l;
+        bond(C[i], add(t, x, y + dir * V));
+      };
+      if (/[UD]/.test(ch)){ link.push({c: C[i], x, dir: up}); put(!six && i === 0 ? "CH2OH" : "H", -up); }
+      else { put(last ? "CH2OH" : "OH", up); put(!six && i === 0 ? "CH2OH" : "H", -up); }
+    });
+    ox += hw;
+  });
+  const n = s.includes("]");
+  if (link.length === 2 && !n){
+    const [a, b] = link, o = add("O", (a.x + b.x) / 2, a.dir * V); bond(a.c, o); bond(o, b.c);
+  } else if (n){
+    const [a, b] = link, o = add("O", b.x - 1.1, b.dir * V); bond(b.c, o); bond(o, add("*", b.x - 2.2, b.dir * V)); bond(a.c, add("*", a.x + 1.2, a.dir * V));
+  }
+  return {N, B};
+}
+const parseMol = s => s[0] === "!" ? parseRing(s) : s[0] === "%" ? parseSugar(s) : parseChain(s);
+// caps：色付きの部分の説明（構造式の中で _1、_2 をつけた原子を枠で囲み、近くに書く）。k：縮尺
+function molSVG(s, rep, name, caps, k){
+  const {N, B} = parseMol(s), f = v => +v.toFixed(2);
+  let g = "", x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const grow = (x, y) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
+  const line = (ax, ay, bx, by, w) => { g += `<line x1="${f(ax)}" y1="${f(ay)}" x2="${f(bx)}" y2="${f(by)}" stroke="${INK}" stroke-width="${w || 1.2}" stroke-linecap="round"/>`; };
+  N.forEach(n => { if (n.t === "*") return; const b = /^B[hv]$/.test(n.t) ? RB : 0; grow(n.x - (b || n.l), n.y - (b || n.h)); grow(n.x + (b || n.r), n.y + (b || n.h)); });
+  // 高分子：繰り返し単位を [ ] で囲み、つなぎ目の結合を外まで伸ばす
+  const st = N.filter(n => n.t === "*").sort((a, b) => a.x - b.x);
+  let br = "";
+  if (rep && st.length === 2){
+    const L = x0 - 6, R = x1 + 6, k = 4, t = Math.min(y0, st[0].y - 9, st[1].y - 9) - 4, b = Math.max(y1, st[0].y + 9, st[1].y + 9) + 4;
+    st[0].x = L - 8; st[1].x = R + 8;
+    br = `<path d="M${f(L + k)},${f(t)}H${f(L)}V${f(b)}H${f(L + k)}M${f(R - k)},${f(t)}H${f(R)}V${f(b)}H${f(R - k)}" fill="none" stroke="${INK}" stroke-width="1.2"/>`
+      + `<text x="${f(R + 2.5)}" y="${f(b + 3)}" style="font:italic 11px 'Times New Roman',serif;fill:${INK}">n</text>`;
+    grow(L, t); grow(R + 10, b + 4);
+  }
+  st.forEach(n => grow(n.x, n.y));
+  const lines = [], rects = (caps || []).map((c, i) => {
+    const G = N.filter(n => n.g === i + 1), e = 2.6, sb = n => n.runs.some(r => r[1] === "sub") ? 2.5 : 0, bz = n => /^B[hv]$/.test(n.t) ? RB : 0;
+    const r = [Math.min(...G.map(n => n.x - (bz(n) || n.l))) - e, Math.min(...G.map(n => n.y - (bz(n) || n.h))) - e, Math.max(...G.map(n => n.x + (bz(n) || n.r))) + e, Math.max(...G.map(n => n.y + (bz(n) || n.h) + sb(n))) + e];
+    g += `<rect x="${f(r[0])}" y="${f(r[1])}" width="${f(r[2] - r[0])}" height="${f(r[3] - r[1])}" rx="3" fill="#e6eef9" stroke="#1f5fa8" stroke-width=".9"/>`; grow(r[0], r[1]); grow(r[2], r[3]); return r;
+  });
+  B.forEach(({a, b, o, w}) => {
+    const p = N[a], q = N[b], D = Math.hypot(q.x - p.x, q.y - p.y), ux = (q.x - p.x) / D, uy = (q.y - p.y) / D;
+    const e = exitLen(p, ux, uy), h = exitLen(q, -ux, -uy), ax = p.x + ux * e, ay = p.y + uy * e, bx = q.x - ux * h, by = q.y - uy * h;
+    lines.push([ax, ay, bx, by]);
+    if (!o){ g += `<line x1="${f(ax)}" y1="${f(ay)}" x2="${f(bx)}" y2="${f(by)}" stroke="#1f5fa8" stroke-width="1.6" stroke-dasharray="2 2.4"/>`; return; }
+    if (o === 2 && p.t === "." && q.t === "."){
+      // 六角形の中の二重結合：内側に短い線を引く
+      let mx = 0, my = 0;
+      B.forEach(c => [[c.a, c.b], [c.b, c.a]].forEach(([i, j]) => { if ((i === a || i === b) && j !== a && j !== b && N[j].t === "."){ mx += N[j].x - N[i].x; my += N[j].y - N[i].y; } }));
+      const sd = (mx * -uy + my * ux) < -.01 ? -1 : 1, nx = -uy * sd * 2.8, ny = ux * sd * 2.8;
+      line(ax, ay, bx, by); line(ax + nx + ux * 2, ay + ny + uy * 2, bx + nx - ux * 2, by + ny - uy * 2);
+    } else if (o === 2){ [-1.6, 1.6].forEach(k => line(ax - uy * k, ay + ux * k, bx - uy * k, by + ux * k)); }
+    else { line(ax, ay, bx, by, w === 2 ? 2.4 : 1.2); if (o === 3) [-3, 3].forEach(k => line(ax - uy * k, ay + ux * k, bx - uy * k, by + ux * k)); }
+  });
+  N.forEach(n => {
+    if (/^B[hv]$/.test(n.t)){
+      const P = k => { const a = (k * 60 + (n.t === "Bv" ? 30 : 0)) * Math.PI / 180; return [n.x + RB * Math.cos(a), n.y + RB * Math.sin(a)]; };
+      for (let k = 0; k < 6; k++){
+        const [ax, ay] = P(k), [bx, by] = P(k + 1); line(ax, ay, bx, by);
+        if (k % 2 === 0){ const s = .8, z = (u, v, c) => c + ((u + (v - u) * .07) - c) * s; line(z(ax, bx, n.x), z(ay, by, n.y), z(bx, ax, n.x), z(by, ay, n.y)); }
+      }
+    }
+    if (!n.runs.length) return;
+    n.runs.forEach(([t, k], i) => { g += `<text x="${f(n.x - n.l + n.xs[i])}" y="${f(n.y + (k === "sub" ? 7 : k === "sup" ? -1.5 : 4.3))}" style="font:${k ? 8 : 12}px Arial,Helvetica,sans-serif;fill:${k ? INK : ECOL[t] || INK}">${t}</text>`; });
+  });
+  const put = [];
+  rects.forEach((r, i) => {
+    if (!caps[i]) return;
+    const w = [...caps[i]].reduce((t, c) => t + (/[!-~–]/.test(c) ? 4.8 : c === " " ? 2.5 : 8), 0), cx = (r[0] + r[2]) / 2;
+    const hit = y => { const q = [cx - w / 2, y - 4.5, cx + w / 2, y + 4.5], ov = z => z[0] < q[2] && z[2] > q[0] && z[1] < q[3] && z[3] > q[1];
+      return put.some(ov) || rects.some(ov) || N.some(n => { const b = /^B[hv]$/.test(n.t) ? RB : 0; return (b || n.runs.length) && ov([n.x - (b || n.l), n.y - (b || n.h), n.x + (b || n.r), n.y + (b || n.h + 2)]); })
+        || lines.some(([a, b, c, d]) => { for (let t = 0; t <= 1; t += .1){ const x = a + (c - a) * t, z = b + (d - b) * t; if (x > q[0] && x < q[2] && z > q[1] && z < q[3]) return true; } return false; }); };
+    let y = null; for (let k = 0; k < 9 && y === null; k++) for (const t of [r[3] + 6.5 + k * 4, r[1] - 6 - k * 4]) if (!hit(t)){ y = t; break; }
+    if (y === null) y = y1 + 8;
+    put.push([cx - w / 2, y - 4.5, cx + w / 2, y + 4.5]); grow(cx - w / 2, y - 4.5); grow(cx + w / 2, y + 4.5);
+    g += `<text x="${f(cx)}" y="${f(y + 3)}" text-anchor="middle" style="font:500 8px var(--sans,sans-serif);fill:#1f5fa8">${esc(caps[i])}</text>`;
+  });
+  k = k || MOLK; x0 -= 3; y0 -= 3; const W = x1 + 3 - x0, H = y1 + 4 - y0;
+  return `<svg viewBox="${f(x0)} ${f(y0)} ${f(W)} ${f(H)}" preserveAspectRatio="xMidYMid meet" style="width:${f(W * k)}px;height:${f(H * k)}px" role="img" aria-label="${esc(name)}の構造式">${g}${br}</svg>`;
+}
+const figOf = d => !d.fig ? "" : `<div class="mols${d.fig.some(f => f[1][0] === "=") ? " st" : ""}">${d.fig.map(([n, f, ...caps]) => `<div class="mol"><div class="mn">${n}</div><div class="ms">${(f[0] === "=" ? molSVG(f.slice(f[1] === "[" ? 2 : 1), f[1] === "[", n, caps, 1.04) : f.replace(/\[\[(.+?)\|(.+?)\]\]/g, '<span class="g"><b>$1</b><small>$2</small></span>'))}</div></div>`).join("")}${d.fig.some(f => f[1].includes("[[") || f.length > 2) ? `<div class="fgnote">${d.type === R || d.type === K || d.type === SD ? "色付きの部分に注目" : "色付きの部分が推測できる官能基"}</div>` : ""}</div>`;
+
+const SAVE = "orgl", BOOK = "有機化学 記述問題集", FORMWORD = "分野", UNITWORD = "問", QDEF = 5, QMAX = 10;
+const TITLE = () => "有機 記述問題", SHEETCAP = () => DB.filter(inScope).some(d => d.field === "構造決定") ? 3 : 5; // 見出しと、問題用紙1枚の問題数の上限
+const onView = v => { $("printbtn").hidden = v === "db"; };
+/* ===================== 2つのモード（ランダム出題／問題集） ===================== */
+// 問題番号：形式（分野）ごとに、単元の順に 1 からつけた通し番号。ランダム出題でも問題集でも同じ番号を使う
+const loadOpt = (k, v) => { try { const x = localStorage.getItem(SAVE + "-" + k); return x === null ? v : x; } catch(e) { return v; } };
+const saveOpt = (k, v) => { try { localStorage.setItem(SAVE + "-" + k, v); } catch(e) {} };
+let app = loadOpt("app", "rand") === "book" ? "book" : "rand";
+let count = Math.min(QMAX, Math.max(1, Math.round(+loadOpt("count", QDEF)) || QDEF));
+let bookF = loadOpt("bookf", ""); if (!FIELDS.includes(bookF)) bookF = "";
+const NUMS = new Map();
+FIELDS.forEach(f => { let n = 0; unitsOf(f).forEach(u => DB.forEach(d => { if (d.field === f && d.unit === u) NUMS.set(d.id, ++n); })); });
+const noOf = d => `【${d.field} ${NUMS.get(d.id)}】`;
+const bar = document.querySelector(".bar");
+const view = () => ["q", "a", "db"].find(v => !$("view-" + v).hidden);
+const rangeOf = ds => { const a = NUMS.get(ds[0].id), b = NUMS.get(ds[ds.length - 1].id); return a === b ? `${a}` : `${a}〜${b}`; };
+// 文字の読み込みと図の読み込みが終わるのを待つ（高さを正しく測るため）
+async function settle(box){
+  box.offsetHeight; await new Promise(r => setTimeout(r, 0));
+  const all = Promise.all([document.fonts ? document.fonts.ready : 0, ...[...box.querySelectorAll("img")].map(i => i.decode().catch(() => 0))]);
+  await Promise.race([all, new Promise(r => setTimeout(r, 5000))]);
+}
+
+/* ---------- 目次 ---------- */
+function tocHTML(list, qp, ap){
+  let h = `<div class="sheet toc"><h1>${BOOK}　目次</h1>`;
+  FIELDS.forEach(f => {
+    const us = list.filter(x => x.f === f); if (!us.length) return;
+    h += `<h2>${esc(f)}<small>${us.reduce((t, x) => t + x.ds.length, 0)}${UNITWORD}</small></h2><div class="tochead"><span>単元</span><span>番号</span><span>問題</span><span>解答</span></div>`;
+    us.forEach(x => { h += `<div class="tocrow"><button type="button" class="tu" data-go="${x.k}">${esc(x.u)}</button><i></i><span>${rangeOf(x.ds)}</span><button type="button" data-go="${x.k}" data-v="q">${qp[x.k]}ページ</button><button type="button" data-go="${x.k}" data-v="a">${ap[x.k]}ページ</button></div>`; });
+  });
+  return h + `</div>`;
+}
+
+/* ---------- 問題集を組み立てる ---------- */
+let bookKey = null, bookJob = 0;
+async function buildBook(redo){
+  if (bookKey === bookF && !redo) return;
+  const key = bookF, job = ++bookJob;
+  const list = []; FIELDS.forEach(f => { if (key && f !== key) return; unitsOf(f).forEach(u => { const ds = DB.filter(d => d.field === f && d.unit === u); if (ds.length) list.push({f, u, ds, k: "u" + list.length}); }); });
+  $("bjump").innerHTML = `<option value="">単元へ移動</option>` + FIELDS.map(f => { const us = list.filter(x => x.f === f); return us.length ? `<optgroup label="${esc(f)}">${us.map(x => `<option value="${x.k}">${esc(x.u)}（${rangeOf(x.ds)}）</option>`).join("")}</optgroup>` : ""; }).join("");
+  if (!redo) $("qbook").innerHTML = $("abook").innerHTML = `<p class="empty">問題集を作っています…</p>`;
+  const [q, a] = await Promise.all([makePages(list, "q"), makePages(list, "a")]);
+  if (job !== bookJob) return; // 作っている間に形式が選び直された
+  $("qbook").innerHTML = tocHTML(list, q.at, a.at); $("abook").innerHTML = tocHTML(list, q.at, a.at);
+  $("qbook").append(...q.pages); $("abook").append(...a.pages);
+  bookKey = key;
+  // 文字の読み込みが間に合わなかったときは、終わってからもう一度割り付ける
+  if (document.fonts && document.fonts.status === "loading") document.fonts.ready.then(() => { if (bookKey === bookF && job === bookJob) buildBook(true); });
+}
+
+/* ---------- モードと画面の切り替え ---------- */
+function syncBar(){
+  const v = view(), bk = app === "book";
+  $("qpages").hidden = $("apages").hidden = bk; $("qbook").hidden = $("abook").hidden = !bk;
+  document.querySelectorAll(".qonly").forEach(el => el.hidden = v === "db" || bk);
+  document.querySelectorAll(".bonly").forEach(el => el.hidden = v === "db" || !bk);
+  document.querySelectorAll("[data-app]").forEach(b => b.setAttribute("aria-pressed", v !== "db" && b.dataset.app === app));
+}
+const toTop = el => window.scrollTo(0, el ? el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 12 : 0);
+// 問題集で「問題画面」と「回答解説」を切り替えても、見ていた問題の位置を保つ
+function seen(){
+  if (app !== "book" || view() === "db" || window.scrollY < 200) return null;
+  const y = bar.offsetHeight + 24, el = [...$(view() + "book").querySelectorAll("[data-qid]")].find(e => e.getBoundingClientRect().bottom > y);
+  return el ? el.dataset.qid : null;
+}
+function setView(v){
+  const id = seen(), was = view();
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.view === v));
+  ["q", "a", "db"].forEach(x => $("view-" + x).hidden = x !== v);
+  onView(v); syncBar();
+  if (app === "book" && v !== "db" && v !== was) toTop(id && $(v + "book").querySelector(`[data-qid="${id}"]`));
+}
+async function setApp(a){
+  app = a; saveOpt("app", a);
+  if (view() === "db") setView("q");
+  syncBar(); window.scrollTo(0, 0);
+  if (a === "book") await buildBook();
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-app]"); if (m){ setApp(m.dataset.app); return; }
+  const g = e.target.closest("[data-go]"); if (g){ const v = g.dataset.v || view(); setView(v); toTop($(v + "book").querySelector(`[data-unit="${g.dataset.go}"]`)); }
+});
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+$("count").innerHTML = Array.from({length: QMAX}, (_, i) => `<option ${i + 1 === count ? "selected" : ""}>${i + 1}</option>`).join("");
+$("count").addEventListener("change", () => { count = +$("count").value; saveOpt("count", count); reshuffle(); render(); });
+$("bookf").innerHTML = `<option value="">すべての${FORMWORD}</option>` + FIELDS.filter(f => unitsOf(f).length).map(f => `<option ${f === bookF ? "selected" : ""}>${esc(f)}</option>`).join("");
+$("bookf").addEventListener("change", () => { bookF = $("bookf").selectedIndex ? $("bookf").value : ""; saveOpt("bookf", bookF); window.scrollTo(0, 0); buildBook(); });
+$("bjump").addEventListener("change", () => { const k = $("bjump").value; if (k) toTop($(view() + "book").querySelector(`[data-unit="${k}"]`)); $("bjump").value = ""; });
+$("totoc").addEventListener("click", () => window.scrollTo(0, 0));
+
+/* ===================== 問題画面・回答解説 ===================== */
+const srcHTML = d => typeof srcOf === "function" ? srcOf(d) : "";
+const denseOf = d => (d.mm || 0) > 200 ? " dense" : "";
+const qItem = (d, n, label) => `<div class="qitem" data-qid="${d.id}"><span class="num">${n}</span><p class="qtext${d.src ? " past" : ""}${denseOf(d)}">${label ? `<b class="qno">${noOf(d)}</b>` : ""}${d.q}${srcHTML(d)}</p></div>`;
+const aItem = (d, n, label) => { const fig = figOf(d); return `
+    <div class="aitem" data-qid="${d.id}">
+      <div class="aq"><span class="num">${n}</span><p class="qtext${denseOf(d)}">${label ? `<b class="qno">${noOf(d)}</b>` : ""}${lvBadge(d)}<span class="cat">${d.type}</span>${d.q}${srcHTML(d)}</p></div>
+      <div class="abody${fig ? "" : " nofig"}">
+        <div class="atext">
+          <div class="blk ans"><div class="lab">解答例</div><p>${d.a}</p></div>
+          <div class="blk"><div class="lab">解説</div><p>${d.e}</p></div>
+        </div>
+        ${fig ? `<div class="fig">${fig}</div>` : ""}
+      </div>
+    </div>`; };
+const scopeText = () => (sel.size ? "範囲：" + [...sel].map(k => k.slice(2)).join("・") + "　" : "") + (selLv.size ? "難易度：" + [...selLv].sort().map(l => LV[l][0]).join("・") + "　" : "");
+let layJob = 0;
+function render(){
+  renderScopebar();
+  layoutQ(); const job = ++layJob; settle($("qpages")).then(() => { if (job === layJob) layoutQ(); }); // 文字の読み込みが終わったら、もう一度割り付ける
+  $("apages").innerHTML = `<div class="sheet asheet"><div class="ahead"><h1>${TITLE()}　解答・解説</h1><span class="no">${esc(scopeText())}</span></div>${pick().map((d, i) => aItem(d, i + 1, true)).join("")}</div>`;
+}
+// 問題用紙：1枚の上限（SHEETCAP）と高さの両方に収まるように、何枚かに分ける
+function layoutQ(){
+  const v = $("view-q"), box = $("qpages"), hid = [v.hidden, box.hidden]; v.hidden = box.hidden = false;
+  const qs = pick(), items = qs.map((d, i) => qItem(d, i + 1, true)), cap = SHEETCAP(qs);
+  box.innerHTML = `<div class="sheet qsheet" style="height:auto"><div class="qlist">${items.join("")}</div></div>`;
+  const hs = [...box.querySelectorAll(".qtext")].map(e => e.offsetHeight + 12);
+  for (let k = Math.max(1, Math.ceil(qs.length / cap)); ; k++){
+    const last = k >= qs.length;
+    box.innerHTML = splitQ(hs, k, cap).map(([a, b], i) => `<div class="sheet qsheet"><div class="top"></div>${i ? "" : `<h1>${TITLE()}</h1>`}<div class="qlist${i ? " cont" : ""}">${items.slice(a, b).join("") || `<p class="empty">条件に合う問題がありません。</p>`}</div><div class="bottom"><span>${esc(scopeText())}${k > 1 ? `${i + 1} / ${k}枚` : ""}</span></div></div>`).join("");
+    if ([...box.children].map(s => fitSheet(s, last ? .6 : .9)).every(Boolean) || last) break;
+  }
+  v.hidden = hid[0]; box.hidden = hid[1];
+}
+// 順番を変えずに k 枚へ分ける。いちばん混んだ用紙ができるだけ空くように分ける
+function splitQ(hs, k, cap){
+  const n = hs.length; let best = [[0, n]], top = Infinity;
+  const sum = (a, b) => hs.slice(a, b).reduce((t, x) => t + x, a ? 0 : 80);
+  const go = (a, left, cut, m) => {
+    if (m >= top) return;
+    if (left === 1){ if (n - a > cap) return; m = Math.max(m, sum(a, n)); if (m < top){ top = m; best = [...cut, [a, n]]; } return; }
+    for (let b = a + 1; b <= Math.min(n - left + 1, a + cap); b++) go(b, left - 1, [...cut, [a, b]], Math.max(m, sum(a, b)));
+  };
+  go(0, k, [], 0); return best;
+}
+// はみ出すときだけ、文字を min 倍まで小さくする。収まれば true
+function fitSheet(s, min){
+  const over = () => s.querySelector(".bottom").getBoundingClientRect().bottom > s.getBoundingClientRect().bottom - parseFloat(getComputedStyle(s).paddingBottom) + 1;
+  let z = 1; while (over() && z > min){ z = Math.round((z - .03) * 100) / 100; s.style.setProperty("--z", z); }
+  return !over();
+}
+// 問題集：高さを測りながら、A4の用紙に順に並べる
+async function makePages(list, v){
+  const box = document.createElement("div"); box.className = "sheet bsheet meas " + (v === "q" ? "qsheet" : "asheet");
+  const bk = []; let f = "";
+  list.forEach(x => {
+    if (x.f !== f){ f = x.f; bk.push({t: "f", x, h: `<h1 class="bform">${esc(f)}${v === "a" ? "　解答・解説" : ""}</h1>`}); }
+    bk.push({t: "u", x, h: `<h2 class="bunit" data-unit="${x.k}">${esc(x.u)}<small>${rangeOf(x.ds)}</small></h2>`});
+    x.ds.forEach(d => bk.push({t: "i", x, h: (v === "q" ? qItem : aItem)(d, NUMS.get(d.id), false)}));
+  });
+  const frame = `<div class="bhead"><span></span><span></span></div><div class="bbody"></div><div class="bfoot"></div>`;
+  box.innerHTML = frame; box.querySelector(".bbody").innerHTML = bk.map(b => `<div class="bk">${b.h}</div>`).join("");
+  const probe = document.createElement("div"); probe.className = "sheet bsheet meas"; probe.innerHTML = frame;
+  document.querySelector(".desk").append(box, probe);
+  await settle(box);
+  const H = probe.querySelector(".bbody").getBoundingClientRect().height - 4, els = [...box.querySelector(".bbody").children];
+  els.forEach((e, i) => { bk[i].el = e; bk[i].hh = e.getBoundingClientRect().height; });
+  const pages = [], at = {}; let pg = null, y = 0;
+  const open = () => { pg = document.createElement("div"); pg.className = "sheet bsheet " + (v === "q" ? "qsheet" : "asheet"); pg.innerHTML = frame; pages.push(pg); y = 0; pg.units = []; };
+  bk.forEach((b, i) => {
+    // 見出しだけがページの下に残らないよう、次の問題までまとめて入るかを見る
+    let need = b.hh; for (let j = i; bk[j].t !== "i"; j++) need += bk[j + 1].hh;
+    if (!pg || b.t === "f" || (y && y + need > H && !(bk[i - 1].t !== "i"))) open();
+    pg.querySelector(".bbody").append(b.el); y += b.hh;
+    if (y > H + 4) pg.classList.add("tall");
+    if (b.t === "u") at[b.x.k] = pages.length;
+    if (b.t === "i" && !pg.units.includes(b.x.u)) pg.units.push(b.x.u);
+    pg.form = b.x.f;
+  });
+  pages.forEach((p, i) => { const [l, r] = p.querySelectorAll(".bhead span"); l.textContent = p.form + (v === "a" ? "　解答・解説" : ""); r.textContent = p.units.join("・"); p.querySelector(".bfoot").textContent = `${v === "q" ? "問題" : "解答"} ${i + 1}`; });
+  box.remove(); probe.remove();
+  return {pages, at};
+}
+function scopeChip(key, label, n, cls){
+  return `<button type="button" class="chip ${cls||""}" data-scope="${esc(key)}" aria-pressed="${sel.has(key)}" ${n ? "" : "disabled"}>${esc(label)}<span class="n">${n}</span></button>`;
+}
+function renderScopebar(){
+  const live = DB.filter(d => !disabled.has(d.id));
+  const cnt = f => live.filter(f).length;
+  const n = DB.filter(inScope).length;
+  let h = `<span class="rowlbl">出題範囲</span><div class="row">
+    <button type="button" class="chip all" data-scope="" aria-pressed="${sel.size === 0}">すべて</button>
+    <span class="count ${n < count ? "warn" : ""}">対象 ${n}問${n < count ? `（${count}問に足りないため、${n}問だけ出題されます）` : ""}</span></div>`;
+  FIELDS.forEach(f => {
+    const units = unitsOf(f);
+    h += `<span class="rowlbl"></span><div class="row">${scopeChip("f:" + f, f, cnt(d => d.field === f), "field")}` +
+      (units.length ? `<span class="sep"></span>` + units.map(u => scopeChip("u:" + u, u, cnt(d => d.unit === u))).join("")
+                    : `<span class="count">まだ問題がありません</span>`) + `</div>`;
+  });
+  h += `<span class="rowlbl">難易度</span><div class="row">` + [1, 2, 3].map(l => `<button type="button" class="chip lvchip" data-lv="${l}" aria-pressed="${selLv.has(l)}" title="${LV[l][2]}">${LV[l][0]} ${LV[l][1]}<span class="n">${cnt(d => d.level === l)}</span></button>`).join("") + `<span class="count">何も選ばなければ全レベル</span></div>`;
+  h += `<span class="rowlbl">タグ</span><div class="row">${ALLTAGS.map(t => scopeChip("t:" + t, t, cnt(d => d.tags.includes(t)))).join("")}</div>`;
+  $("scopebar").innerHTML = h;
+}
+
+/* ===================== データベース（検索・絞り込み） ===================== */
+const norm = t => String(t).replace(/<[^>]+>/g, "").normalize("NFKC").toLowerCase();
+const dbTags = new Set();
+function fillSelects(){
+  const f = $("dbf").value, u = $("dbu").value;
+  $("dbf").innerHTML = `<option value="">すべて</option>` + FIELDS.map(x => `<option ${x === f ? "selected" : ""}>${esc(x)}</option>`).join("");
+  const units = f ? unitsOf(f) : FIELDS.flatMap(unitsOf);
+  $("dbu").innerHTML = `<option value="">すべて</option>` + units.map(x => `<option ${x === u ? "selected" : ""}>${esc(x)}</option>`).join("");
+  if (!units.includes(u)) $("dbu").value = "";
+}
+function highlight(html, words){
+  if (!words.length) return html;
+  // タグの外側の文字だけに目印をつける
+  return html.split(/(<[^>]+>)/).map(part => part.startsWith("<") ? part :
+    words.reduce((t, w) => t.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`), part)).join("");
+}
+function renderDB(){
+  fillSelects();
+  $("dbtags").innerHTML = `<span style="font-size:13px;color:#4b5563">タグ</span>` +
+    ALLTAGS.map(t => `<button type="button" class="chip" data-dbtag="${esc(t)}" aria-pressed="${dbTags.has(t)}">${esc(t)}</button>`).join("");
+  const words = norm($("dbq").value).split(/\s+/).filter(Boolean);
+  const f = $("dbf").value, u = $("dbu").value, ty = $("dbt").value, lvv = +$("dblv").value, onlyOn = $("dbon").checked;
+  const hit = DB.filter(d =>
+    (!f || d.field === f) && (!u || d.unit === u) && (!ty || d.type === ty) && (!lvv || d.level === lvv) &&
+    (!onlyOn || !disabled.has(d.id)) &&
+    [...dbTags].every(t => d.tags.includes(t)) &&
+    words.every(w => norm([d.q, d.a, d.e, d.unit, d.field, d.type, ...d.tags].join(" ")).includes(w)));
+  $("dbres").textContent = `${hit.length}問 / 全${DB.length}問`;
+  if (!hit.length){ $("dblist").innerHTML = `<p class="empty">条件に合う問題がありません。検索語や絞り込みを変えてみてください。</p>`; return; }
+  const hw = $("dbq").value.trim().split(/\s+/).filter(Boolean);
+  let h = "";
+  FIELDS.forEach(fl => {
+    const inF = hit.filter(d => d.field === fl); if (!inF.length) return;
+    h += `<div class="grp"><h2>${esc(fl)}<small>${inF.length}問</small></h2>`;
+    unitsOf(fl).forEach(un => {
+      const inU = inF.filter(d => d.unit === un); if (!inU.length) return;
+      h += `<h3 class="unit">${esc(un)}</h3>` + inU.map(d => `
+        <article class="dbitem ${disabled.has(d.id) ? "off" : ""}">
+          <div style="min-width:0">
+            <div class="meta"><b>${noOf(d)}</b><span>No.${d.id}</span>${lvBadge(d)}<span class="crumb">${esc(d.field)} › ${esc(d.unit)}</span><span>${esc(d.type)}</span>
+              ${d.tags.map(t => `<button type="button" class="chip" data-dbtag="${esc(t)}" aria-pressed="${dbTags.has(t)}">${esc(t)}</button>`).join("")}
+              <label><input type="checkbox" id="use-${d.id}" data-id="${d.id}" ${disabled.has(d.id) ? "" : "checked"}> 出題する</label></div>
+            <h3>${highlight(d.q, hw)}</h3>
+            <dl><dt>解答例</dt><dd>${highlight(d.a, hw)}</dd><dt>解説</dt><dd>${highlight(d.e, hw)}</dd></dl>
+          </div>
+          <div class="dbfig">${figOf(d)}</div>
+        </article>`).join("");
+    });
+    h += `</div>`;
+  });
+  $("dblist").innerHTML = h;
+}
+
+/* ===================== 操作 ===================== */
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-scope]");
+  if (c){ const k = c.dataset.scope; if (k === "") sel.clear(); else sel.has(k) ? sel.delete(k) : sel.add(k); saveSel(); reshuffle(); render(); return; }
+  const lv = e.target.closest("[data-lv]");
+  if (lv){ const k = +lv.dataset.lv; selLv.has(k) ? selLv.delete(k) : selLv.add(k); saveLv(); reshuffle(); render(); return; }
+  const t = e.target.closest("[data-dbtag]");
+  if (t){ const k = t.dataset.dbtag; dbTags.has(k) ? dbTags.delete(k) : dbTags.add(k); renderDB(); }
+});
+$("dblist").addEventListener("change", e => {
+  const id = +e.target.dataset.id; if (!id) return;
+  e.target.checked ? disabled.delete(id) : disabled.add(id);
+  saveDisabled(); if (current.includes(id) || current.length < count) reshuffle(); renderDB(); render();
+});
+["dbq","dbu","dbt","dblv","dbon"].forEach(id => $(id).addEventListener("input", renderDB));
+$("dbf").addEventListener("input", () => { $("dbu").value = ""; renderDB(); });
+$("dbreset").addEventListener("click", () => { $("dbq").value = ""; $("dbf").value = ""; $("dbu").value = ""; $("dbt").value = ""; $("dblv").value = ""; $("dbon").checked = false; dbTags.clear(); renderDB(); });
+$("shuffle").addEventListener("click", () => { reshuffle(); render(); });
+try { current = JSON.parse(localStorage.getItem("orgl-current") || "[]"); } catch(e) { current = []; }
+if (pick().length !== Math.min(count, DB.filter(inScope).length)) reshuffle();
+$("printbtn").addEventListener("click", () => window.print());
+$("printboth").addEventListener("click", () => { document.body.classList.add("print-both"); window.print(); });
+window.addEventListener("afterprint", () => document.body.classList.remove("print-both"));
+render(); renderDB(); syncBar();
+if (app === "book") buildBook();
+</script>
+</body>
+</html>
