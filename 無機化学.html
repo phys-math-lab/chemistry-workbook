@@ -4525,7 +4525,7 @@ $("totoc").addEventListener("click", () => window.scrollTo(0, 0));
 /* ===================== もっと深く（解答ページの余白に入るまとめカード） =====================
    @名前 種類 題 ／ 関係する語（この語が多く出てくる問題のページに、自動で入る）
    種類：語=語呂合わせ 表=知識の総まとめ 流=フローチャート 深=もっと深く 写=身のまわりの例（写真）
-   ★語呂　!表の見出し行　a|b 表の行　・手順　?質問|分かれ道|その先|続きの道　=結論　/補足　【 】小見出し */
+   ★語呂　!表の見出し行　a|b 表の行　・手順　?質問|分かれ道|その先|続きの道（フローチャートにも !見出し と a|b の表を入れられる）　=結論　/補足　【 】小見出し */
 const CARD_SRC = `
 @gmake 流 気体の製法は、この順に見分ける ／ 製法 発生 遊離 濃硫酸 揮発性 NH4Cl 加熱
 ?弱酸・弱塩基の塩に、強酸・強塩基を加えるか|はい|弱酸・弱塩基の遊離：CO2、H2S、SO2、NH3|いいえ
@@ -5159,10 +5159,13 @@ N（窒素）＝葉や茎、P（リン）＝花や実、K（カリウム）＝�
 /理由：O や中心の原子が電子を引くと、O−H の電子も引かれて H^+ が離れやすくなる。
 
 @dweak 流 弱酸の遊離は起こるか ／ 弱酸 遊離 強酸 炭酸塩 塩酸 CO2 亜硫酸
-・酸の強さ：HCl・H2SO4＞H2SO3＞CH3COOH＞H2CO3＞H2S
+!分類（強い順）|酸の例
+強酸|塩酸 HCl、硫酸 H2SO4、硝酸 HNO3
+カルボン酸|酢酸 CH3COOH、ギ酸 HCOOH
+もっと弱い酸|炭酸 H2CO3、硫化水素 H2S
 ?加えた酸は、塩のもとの酸より強いか|いいえ|反応しない|はい
 =弱いほうの酸が出てくる。CaCO3 と塩酸 → CO2
-/強い酸が H^+ を押しつけ、弱い酸のイオンが受け取る。弱塩基の遊離（NH4Cl と Ca(OH)2）も同じ考え方。
+/カルボン酸も弱酸だが、炭酸よりは強い。強い酸が H^+ を押しつけ、弱い酸のイオンが受け取る。弱塩基の遊離（NH4Cl と Ca(OH)2）も同じ考え方。
 
 @tperiod 表 周期表で見る性質の変わり方 ／ 周期表 イオン化エネルギー 原子半径 電気陰性度 陽性 陰性 周期
 !性質|同じ周期で右へ|同じ族で下へ
@@ -5473,7 +5476,7 @@ const CKIND = { 語: "語呂合わせ", 表: "総まとめ", 流: "フローチ�
 const cardHTML = (k, t, ls, id) => {
   let b = "", arrow = "", tb = "";
   const flush = () => { if (tb){ b += `<div class="mt2">${tb}</div>`; tb = ""; } };
-  const step = h => { b += (arrow ? `<div class="fa">${arrow}</div>` : "") + h; arrow = "↓"; };
+  const step = h => { if (tb){ flush(); arrow = "↓"; } b += (arrow ? `<div class="fa">${arrow}</div>` : "") + h; arrow = "↓"; };
   ls.forEach(l => {
     const c = l[0], r = chem(l.slice(1));
     if (c === "/"){ flush(); b += `<p class="mn">${r}</p>`; }
@@ -5481,7 +5484,7 @@ const cardHTML = (k, t, ls, id) => {
     else if (k === "流" && c === "?"){ const [q, y, x, n] = r.split("|"); step(`<div class="fd"><div class="fq">${q}</div><i>${y}→</i><div class="fx">${x}</div></div>`); arrow = `↓ ${n}`; }
     else if (k === "流" && c === "・") step(`<div class="fb">${r}</div>`);
     else if (k === "流" && c === "=") step(`<div class="fb fe">${r}</div>`);
-    else if (k === "表"){ const h = c === "!"; tb += `<div class="tr2${h ? " th2" : ""}">${chem(h ? l.slice(1) : l).split("|").map(x => `<span>${x}</span>`).join("")}</div>`; }
+    else if (k === "表" || (k === "流" && l.includes("|"))){ const h = c === "!"; tb += `<div class="tr2${h ? " th2" : ""}">${chem(h ? l.slice(1) : l).split("|").map(x => `<span>${x}</span>`).join("")}</div>`; }
     else b += `<p>${chem(l).replace(/【(.*?)】/g, "<b>【$1】</b>")}</p>`;
   });
   flush();
@@ -5577,7 +5580,7 @@ function layoutA(){
   const v = $("view-a"), box = $("apages"), hid = [v.hidden, box.hidden]; v.hidden = box.hidden = false;
   const ds = pick(), mm = 96 / 25.4, H = 258 * mm;
   box.innerHTML = `<div class="sheet asheet"><div class="ahead"><h1>${TITLE()}　解答・解説</h1><span class="no">${esc(scopeText())}</span></div>${ds.map((d, i) => aItem(d, i + 1, true)).join("")}</div>`;
-  [...box.querySelectorAll(".aitem")].forEach(e => { if (e.getBoundingClientRect().height > H) e.after(splitAns(e)); }); // 1枚に収まらない解答は、解説を次の用紙へ
+  [...box.querySelectorAll(".aitem")].forEach((e, i) => { const q = e.getBoundingClientRect(); if (q.bottom - (i ? q.top : box.querySelector(".ahead").getBoundingClientRect().top) > H) e.after(splitAns(e)); }); // 1枚に収まらない解答は、解説を次の用紙へ
   const els = [...box.querySelectorAll(".aitem")], r = els.map(e => e.getBoundingClientRect()), more = moreMaker();
   let sh = box.firstChild, base = sh.querySelector(".ahead").getBoundingClientRect().top, own = [];
   const close = i => { if (!own.length) return; const m = more(H - (r[i].bottom - base), own); if (m) sh.append(m); own = []; };
